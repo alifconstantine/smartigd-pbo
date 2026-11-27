@@ -1,0 +1,677 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Smart Hospital Emergency Queue System (IGD)
+// Project: pbo-project-5c905 (Android Native Java + Cloud Firestore)
+// ===============================================================
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Fields:
+//   - uid: string (required, 1..128, matches document ID, immutable)
+//   - namaLengkap: string (required, 1..120)
+//   - email: string (required, valid email, <= 120)
+//   - role: string (required, enum: 'ADMIN' | 'TRIASE' | 'DOKTER', immutable for non-admins)
+//   - aktif: bool (required, immutable for non-admins)
+//   - nipKoordinator: string (optional, 1..60, ADMIN)
+//   - strPerawat: string (optional, 1..60, TRIASE)
+//   - shiftJaga: string (optional, 1..40, TRIASE)
+//   - spesialisasi: string (optional, 1..100, DOKTER)
+//   - statusDokter: string (optional, enum: 'TERSEDIA' | 'MENANGANI' | 'ISTIRAHAT', DOKTER)
+//   - tiketAktifId: string | null (optional, 1..128, DOKTER)
+//   - createdAt: timestamp | int (optional, immutable)
+//   - updatedAt: timestamp | int (optional)
+//
+// Collection: patients
+// Document ID: {idPasien}
+// Fields:
+//   - idPasien: string (required, 1..128, matches document ID, immutable)
+//   - namaLengkap: string (required, 1..120)
+//   - usia: int (required, 0..130)
+//   - jenisKelamin: string (required, 1..30)
+//   - nomorRekamMedis: string (required, 1..60)
+//   - kontakDarurat: string (required, 0..60)
+//   - createdAt: timestamp | int (optional, immutable)
+//   - updatedAt: timestamp | int (optional)
+//
+// Collection: tickets
+// Document ID: {idTiket}
+// Fields:
+//   - idTiket: string (required, 1..128, matches document ID, immutable)
+//   - nomorTiket: string (required, 3..32, immutable)
+//   - kodeVerifikasi: string | null (optional, 4..6, ticket verification PIN)
+//   - idPasien: string (required, 1..128, immutable)
+//   - namaPasien: string (optional, 1..120, denormalized display name)
+//   - pasien: map (optional, embedded Pasien snapshot)
+//   - tandaVital: map (required: detakJantungBpm, saturasiOksigenPersen,
+//       tekananSistolik, tekananDiastolik, suhuCelcius, kesadaran)
+//   - keluhanUtama: string (required, 1..500)
+//   - prioritasRekomendasi: string (required, enum: 'MERAH' | 'KUNING' | 'HIJAU')
+//   - prioritas: string (required, enum: 'MERAH' | 'KUNING' | 'HIJAU')
+//   - status: string (required, enum: 'MENUNGGU' | 'DIPANGGIL' | 'DITANGANI' | 'SELESAI' | 'BATAL')
+//   - waktuKedatanganMillis: int (required, > 0, immutable)
+//   - waktuMulaiTanganiMillis: int (optional, >= 0)
+//   - waktuSelesaiMillis: int (optional, >= 0)
+//   - idPetugasTriase: string (required, 0..128, immutable)
+//   - idDokter: string | null (optional, 1..128)
+//   - idRuang: string | null (optional, 1..128)
+//   - daftarIdFasilitas: list (optional, max 20 items)
+//   - riwayatEskalasi: list (optional, max 20 items)
+//   - catatanTindakan: map | null (optional: diagnosisAwal, ringkasanTindakan,
+//       statusAkhir, idDokter, waktuSelesaiMillis)
+//   - createdAt: timestamp | int (optional, immutable)
+//   - updatedAt: timestamp | int (optional)
+//
+// Collection: rooms
+// Document ID: {idRuang}
+// Fields:
+//   - idRuang: string (required, 1..128, matches document ID, immutable)
+//   - kodeRuang: string (required, 1..30)
+//   - namaRuang: string (required, 1..100)
+//   - jenisRuang: string (required, enum: 'RESUSITASI' | 'TINDAKAN' | 'OBSERVASI', immutable)
+//   - statusRuang: string (required, enum: 'KOSONG' | 'TERISI' | 'STERILISASI')
+//   - tiketAktifId: string | null (optional, 1..128)
+//   - kapasitasAlatKritis: int (optional, 1..50, RESUSITASI)
+//   - mendukungBedahMinor: bool (optional, TINDAKAN)
+//   - jumlahBed: int (optional, 1..50, OBSERVASI)
+//   - createdAt: timestamp | int (optional, immutable)
+//   - updatedAt: timestamp | int (optional)
+//
+// Collection: facilities
+// Document ID: {idFasilitas}
+// Fields:
+//   - idFasilitas: string (required, 1..128, matches document ID, immutable)
+//   - kodeAlat: string (required, 1..30)
+//   - namaAlat: string (required, 1..100)
+//   - jenis: string (required, enum: 'VENTILATOR' | 'DEFIBRILLATOR' | 'MONITOR_EKG' |
+//       'OKSIGEN' | 'INFUS_PUMP' | 'SUCTION_UNIT', immutable)
+//   - status: string (required, enum: 'TERSEDIA' | 'DIGUNAKAN' | 'PERAWATAN')
+//   - tiketAktifId: string | null (optional, 1..128)
+//   - createdAt: timestamp | int (optional, immutable)
+//   - updatedAt: timestamp | int (optional)
+//
+// Collection: allocations
+// Document ID: {idAlokasi}
+// Fields:
+//   - idAlokasi: string (required, 1..128, matches document ID, immutable)
+//   - idTiket: string (required, 1..128, immutable)
+//   - idDokter: string (required, 1..128, immutable)
+//   - idRuang: string (required, 1..128, immutable)
+//   - daftarIdFasilitas: list (required, max 20 items)
+//   - waktuMulaiMillis: int (required, > 0, immutable)
+//   - waktuSelesaiMillis: int (optional, >= 0)
+//   - aktif: bool (required)
+//   - createdAt: timestamp | int (optional, immutable)
+//   - updatedAt: timestamp | int (optional)
+//
+// Collection: public_ticket_status
+// Document ID: {nomorTiket} (e.g., IGD-001)
+// Fields (NON-SENSITIVE PROJECTION ONLY):
+//   - nomorTiket: string (required, 3..32, matches document ID)
+//   - kodeVerifikasi: string | null (optional, 4..6, ticket verification PIN)
+//   - inisialPasien: string (required, 1..60, masked e.g. 'B*** S***')
+//   - prioritas: string (required, enum: 'MERAH' | 'KUNING' | 'HIJAU')
+//   - status: string (required, enum: 'MENUNGGU' | 'DIPANGGIL' | 'DITANGANI' | 'SELESAI' | 'BATAL')
+//   - posisiAntrean: int (required, 0..10000)
+//   - estimasiTungguMenit: int (required, 0..1440)
+//   - namaDokter: string (required, 0..120)
+//   - namaRuang: string (required, 0..100)
+//   - updatedAtMillis: int (required, >= 0)
+//   - updatedAt: timestamp | int (optional)
+//
+// Collection: counters
+// Document ID: {counterId} (e.g., ticket_sequence)
+// Fields:
+//   - value: int (optional, 0..1000000000; either value or lastSequence required)
+//   - lastSequence: int (optional, 0..1000000000)
+//   - prefix: string (optional, 1..16)
+//   - updatedAtMillis: int (optional, >= 0)
+//   - updatedAt: timestamp | int (optional)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Core Auth & RBAC Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function staffProfilePath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function hasStaffProfile() {
+      return isAuthenticated() && exists(staffProfilePath(request.auth.uid));
+    }
+
+    function staffProfile() {
+      return get(staffProfilePath(request.auth.uid)).data;
+    }
+
+    function isActiveStaff() {
+      return hasStaffProfile() &&
+        'aktif' in staffProfile() &&
+        staffProfile().aktif == true &&
+        'role' in staffProfile() &&
+        staffProfile().role in ['ADMIN', 'TRIASE', 'DOKTER'];
+    }
+
+    function hasStaffRole(role) {
+      return isActiveStaff() && staffProfile().role == role;
+    }
+
+    function isAdmin() {
+      return (isAuthenticated() &&
+          'role' in request.auth.token &&
+          request.auth.token.role == 'ADMIN') ||
+        hasStaffRole('ADMIN');
+    }
+
+    function isTriase() {
+      return hasStaffRole('TRIASE');
+    }
+
+    function isDokter() {
+      return hasStaffRole('DOKTER');
+    }
+
+    // ===============================================================
+    // Generic Schema & Validation Helpers
+    // ===============================================================
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+          data[field].size() >= minLen &&
+          data[field].size() <= maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 120 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidTimestampOrMillis(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        data[field] is timestamp ||
+        (data[field] is int && data[field] >= 0);
+    }
+
+    function isValidList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used on BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data, uid) {
+      return hasOnlyAllowedFields([
+          'uid', 'namaLengkap', 'email', 'role', 'aktif',
+          'nipKoordinator', 'strPerawat', 'shiftJaga',
+          'spesialisasi', 'statusDokter', 'tiketAktifId',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['uid', 'namaLengkap', 'email', 'role', 'aktif']) &&
+        isNonEmptyString(data.uid, 128) &&
+        data.uid == uid &&
+        isNonEmptyString(data.namaLengkap, 120) &&
+        isValidEmail(data.email) &&
+        data.role in ['ADMIN', 'TRIASE', 'DOKTER'] &&
+        data.aktif is bool &&
+        isValidOptionalString(data, 'nipKoordinator', 1, 60) &&
+        isValidOptionalString(data, 'strPerawat', 1, 60) &&
+        isValidOptionalString(data, 'shiftJaga', 1, 40) &&
+        isValidOptionalString(data, 'spesialisasi', 1, 100) &&
+        (!('statusDokter' in data) || data.statusDokter == null ||
+          data.statusDokter in ['TERSEDIA', 'MENANGANI', 'ISTIRAHAT']) &&
+        isValidOptionalString(data, 'tiketAktifId', 1, 128) &&
+        isValidTimestampOrMillis(data, 'createdAt') &&
+        isValidTimestampOrMillis(data, 'updatedAt');
+    }
+
+    function isDoctorOperationalUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['statusDokter', 'tiketAktifId', 'updatedAt']) &&
+        areImmutableFieldsUnchanged([
+          'uid', 'namaLengkap', 'email', 'role', 'aktif',
+          'spesialisasi', 'nipKoordinator', 'strPerawat', 'shiftJaga', 'createdAt'
+        ]);
+    }
+
+    function isValidPatientMap(data) {
+      return data is map &&
+        data.keys().hasOnly([
+          'idPasien', 'namaLengkap', 'usia', 'jenisKelamin',
+          'nomorRekamMedis', 'kontakDarurat', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasAll([
+          'idPasien', 'namaLengkap', 'usia', 'jenisKelamin',
+          'nomorRekamMedis', 'kontakDarurat'
+        ]) &&
+        isNonEmptyString(data.idPasien, 128) &&
+        isNonEmptyString(data.namaLengkap, 120) &&
+        data.usia is int && data.usia >= 0 && data.usia <= 130 &&
+        isNonEmptyString(data.jenisKelamin, 30) &&
+        isNonEmptyString(data.nomorRekamMedis, 60) &&
+        isBoundedString(data.kontakDarurat, 0, 60) &&
+        isValidTimestampOrMillis(data, 'createdAt') &&
+        isValidTimestampOrMillis(data, 'updatedAt');
+    }
+
+    function isValidPatient(data, idPasien) {
+      return isValidPatientMap(data) && data.idPasien == idPasien;
+    }
+
+    function isValidTandaVital(tv) {
+      return tv is map &&
+        tv.keys().hasOnly([
+          'detakJantungBpm', 'saturasiOksigenPersen',
+          'tekananSistolik', 'tekananDiastolik',
+          'suhuCelcius', 'kesadaran'
+        ]) &&
+        tv.keys().hasAll([
+          'detakJantungBpm', 'saturasiOksigenPersen',
+          'tekananSistolik', 'tekananDiastolik',
+          'suhuCelcius', 'kesadaran'
+        ]) &&
+        tv.detakJantungBpm is int &&
+        tv.detakJantungBpm >= 1 && tv.detakJantungBpm <= 260 &&
+        tv.saturasiOksigenPersen is int &&
+        tv.saturasiOksigenPersen >= 40 && tv.saturasiOksigenPersen <= 100 &&
+        tv.tekananSistolik is int &&
+        tv.tekananSistolik >= 40 && tv.tekananSistolik <= 300 &&
+        tv.tekananDiastolik is int &&
+        tv.tekananDiastolik >= 20 && tv.tekananDiastolik <= 200 &&
+        tv.tekananDiastolik < tv.tekananSistolik &&
+        tv.suhuCelcius is number &&
+        tv.suhuCelcius >= 30.0 && tv.suhuCelcius <= 44.0 &&
+        tv.kesadaran in ['ALERT', 'VOICE', 'PAIN', 'UNRESPONSIVE'];
+    }
+
+    function isValidCatatanTindakan(catatan) {
+      return catatan is map &&
+        catatan.keys().hasOnly([
+          'diagnosisAwal', 'ringkasanTindakan', 'statusAkhir',
+          'idDokter', 'waktuSelesaiMillis'
+        ]) &&
+        catatan.keys().hasAll([
+          'diagnosisAwal', 'ringkasanTindakan', 'statusAkhir',
+          'idDokter', 'waktuSelesaiMillis'
+        ]) &&
+        isNonEmptyString(catatan.diagnosisAwal, 300) &&
+        isNonEmptyString(catatan.ringkasanTindakan, 1000) &&
+        catatan.statusAkhir in ['PULANG', 'RAWAT_INAP', 'DIRUJUK'] &&
+        isBoundedString(catatan.idDokter, 0, 128) &&
+        catatan.waktuSelesaiMillis is int && catatan.waktuSelesaiMillis >= 0;
+    }
+
+    function isValidTicket(data, idTiket) {
+      return hasOnlyAllowedFields([
+          'idTiket', 'nomorTiket', 'kodeVerifikasi', 'idPasien', 'namaPasien',
+          'pasien', 'tandaVital', 'keluhanUtama', 'prioritasRekomendasi',
+          'prioritas', 'status', 'waktuKedatanganMillis',
+          'waktuMulaiTanganiMillis', 'waktuSelesaiMillis', 'idPetugasTriase',
+          'idDokter', 'idRuang', 'daftarIdFasilitas', 'riwayatEskalasi',
+          'catatanTindakan', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'idTiket', 'nomorTiket', 'idPasien', 'tandaVital', 'keluhanUtama',
+          'prioritasRekomendasi', 'prioritas', 'status',
+          'waktuKedatanganMillis', 'idPetugasTriase'
+        ]) &&
+        isNonEmptyString(data.idTiket, 128) &&
+        data.idTiket == idTiket &&
+        isBoundedString(data.nomorTiket, 3, 32) &&
+        isValidOptionalString(data, 'kodeVerifikasi', 4, 6) &&
+        isNonEmptyString(data.idPasien, 128) &&
+        isValidOptionalString(data, 'namaPasien', 1, 120) &&
+        (!('pasien' in data) || data.pasien == null || isValidPatientMap(data.pasien)) &&
+        isValidTandaVital(data.tandaVital) &&
+        isNonEmptyString(data.keluhanUtama, 500) &&
+        data.prioritasRekomendasi in ['MERAH', 'KUNING', 'HIJAU'] &&
+        data.prioritas in ['MERAH', 'KUNING', 'HIJAU'] &&
+        data.status in ['MENUNGGU', 'DIPANGGIL', 'DITANGANI', 'SELESAI', 'BATAL'] &&
+        data.waktuKedatanganMillis is int && data.waktuKedatanganMillis > 0 &&
+        (!('waktuMulaiTanganiMillis' in data) ||
+          (data.waktuMulaiTanganiMillis is int && data.waktuMulaiTanganiMillis >= 0)) &&
+        (!('waktuSelesaiMillis' in data) ||
+          (data.waktuSelesaiMillis is int && data.waktuSelesaiMillis >= 0)) &&
+        isBoundedString(data.idPetugasTriase, 0, 128) &&
+        isValidOptionalString(data, 'idDokter', 1, 128) &&
+        isValidOptionalString(data, 'idRuang', 1, 128) &&
+        (!('daftarIdFasilitas' in data) || isValidList(data.daftarIdFasilitas, 20)) &&
+        (!('riwayatEskalasi' in data) || isValidList(data.riwayatEskalasi, 20)) &&
+        (!('catatanTindakan' in data) || data.catatanTindakan == null ||
+          isValidCatatanTindakan(data.catatanTindakan)) &&
+        isValidTimestampOrMillis(data, 'createdAt') &&
+        isValidTimestampOrMillis(data, 'updatedAt');
+    }
+
+    function isValidTicketStatusTransition(prevStatus, nextStatus) {
+      return (prevStatus == 'MENUNGGU' && nextStatus in ['MENUNGGU', 'DIPANGGIL', 'DITANGANI', 'BATAL']) ||
+        (prevStatus == 'DIPANGGIL' && nextStatus in ['DIPANGGIL', 'DITANGANI', 'MENUNGGU', 'BATAL']) ||
+        (prevStatus == 'DITANGANI' && nextStatus in ['DITANGANI', 'SELESAI', 'BATAL']) ||
+        (prevStatus == 'SELESAI' && nextStatus == 'SELESAI') ||
+        (prevStatus == 'BATAL' && nextStatus == 'BATAL');
+    }
+
+    function isValidRoom(data, idRuang) {
+      return hasOnlyAllowedFields([
+          'idRuang', 'kodeRuang', 'namaRuang', 'jenisRuang',
+          'statusRuang', 'tiketAktifId', 'kapasitasAlatKritis',
+          'mendukungBedahMinor', 'jumlahBed', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'idRuang', 'kodeRuang', 'namaRuang', 'jenisRuang', 'statusRuang'
+        ]) &&
+        isNonEmptyString(data.idRuang, 128) &&
+        data.idRuang == idRuang &&
+        isNonEmptyString(data.kodeRuang, 30) &&
+        isNonEmptyString(data.namaRuang, 100) &&
+        data.jenisRuang in ['RESUSITASI', 'TINDAKAN', 'OBSERVASI'] &&
+        data.statusRuang in ['KOSONG', 'TERISI', 'STERILISASI'] &&
+        isValidOptionalString(data, 'tiketAktifId', 1, 128) &&
+        (!('kapasitasAlatKritis' in data) ||
+          (data.kapasitasAlatKritis is int &&
+            data.kapasitasAlatKritis >= 1 && data.kapasitasAlatKritis <= 50)) &&
+        (!('mendukungBedahMinor' in data) || data.mendukungBedahMinor is bool) &&
+        (!('jumlahBed' in data) ||
+          (data.jumlahBed is int && data.jumlahBed >= 1 && data.jumlahBed <= 50)) &&
+        isValidTimestampOrMillis(data, 'createdAt') &&
+        isValidTimestampOrMillis(data, 'updatedAt');
+    }
+
+    function isValidFacility(data, idFasilitas) {
+      return hasOnlyAllowedFields([
+          'idFasilitas', 'kodeAlat', 'namaAlat', 'jenis',
+          'status', 'tiketAktifId', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'idFasilitas', 'kodeAlat', 'namaAlat', 'jenis', 'status'
+        ]) &&
+        isNonEmptyString(data.idFasilitas, 128) &&
+        data.idFasilitas == idFasilitas &&
+        isNonEmptyString(data.kodeAlat, 30) &&
+        isNonEmptyString(data.namaAlat, 100) &&
+        data.jenis in [
+          'VENTILATOR', 'DEFIBRILLATOR', 'MONITOR_EKG',
+          'OKSIGEN', 'INFUS_PUMP', 'SUCTION_UNIT'
+        ] &&
+        data.status in ['TERSEDIA', 'DIGUNAKAN', 'PERAWATAN'] &&
+        isValidOptionalString(data, 'tiketAktifId', 1, 128) &&
+        isValidTimestampOrMillis(data, 'createdAt') &&
+        isValidTimestampOrMillis(data, 'updatedAt');
+    }
+
+    function isValidAllocation(data, idAlokasi) {
+      return hasOnlyAllowedFields([
+          'idAlokasi', 'idTiket', 'idDokter', 'idRuang',
+          'daftarIdFasilitas', 'waktuMulaiMillis', 'waktuSelesaiMillis',
+          'aktif', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'idAlokasi', 'idTiket', 'idDokter', 'idRuang',
+          'daftarIdFasilitas', 'waktuMulaiMillis', 'aktif'
+        ]) &&
+        isNonEmptyString(data.idAlokasi, 128) &&
+        data.idAlokasi == idAlokasi &&
+        isNonEmptyString(data.idTiket, 128) &&
+        isNonEmptyString(data.idDokter, 128) &&
+        isNonEmptyString(data.idRuang, 128) &&
+        isValidList(data.daftarIdFasilitas, 20) &&
+        data.waktuMulaiMillis is int && data.waktuMulaiMillis > 0 &&
+        (!('waktuSelesaiMillis' in data) ||
+          (data.waktuSelesaiMillis is int && data.waktuSelesaiMillis >= 0)) &&
+        data.aktif is bool &&
+        isValidTimestampOrMillis(data, 'createdAt') &&
+        isValidTimestampOrMillis(data, 'updatedAt');
+    }
+
+    function isValidPublicTicketStatus(data, nomorTiket) {
+      return hasOnlyAllowedFields([
+          'nomorTiket', 'kodeVerifikasi', 'inisialPasien', 'prioritas',
+          'status', 'posisiAntrean', 'estimasiTungguMenit', 'namaDokter',
+          'namaRuang', 'updatedAtMillis', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'nomorTiket', 'inisialPasien', 'prioritas', 'status',
+          'posisiAntrean', 'estimasiTungguMenit', 'namaDokter',
+          'namaRuang', 'updatedAtMillis'
+        ]) &&
+        isBoundedString(data.nomorTiket, 3, 32) &&
+        data.nomorTiket == nomorTiket &&
+        isValidOptionalString(data, 'kodeVerifikasi', 4, 6) &&
+        isNonEmptyString(data.inisialPasien, 60) &&
+        data.prioritas in ['MERAH', 'KUNING', 'HIJAU'] &&
+        data.status in ['MENUNGGU', 'DIPANGGIL', 'DITANGANI', 'SELESAI', 'BATAL'] &&
+        data.posisiAntrean is int && data.posisiAntrean >= 0 && data.posisiAntrean <= 10000 &&
+        data.estimasiTungguMenit is int &&
+        data.estimasiTungguMenit >= 0 && data.estimasiTungguMenit <= 1440 &&
+        isBoundedString(data.namaDokter, 0, 120) &&
+        isBoundedString(data.namaRuang, 0, 100) &&
+        data.updatedAtMillis is int && data.updatedAtMillis >= 0 &&
+        isValidTimestampOrMillis(data, 'updatedAt');
+    }
+
+    function isValidCounter(data) {
+      return hasOnlyAllowedFields([
+          'value', 'lastSequence', 'prefix', 'updatedAtMillis', 'updatedAt'
+        ]) &&
+        (
+          ('value' in data && data.value is int &&
+            data.value >= 0 && data.value <= 1000000000) ||
+          ('lastSequence' in data && data.lastSequence is int &&
+            data.lastSequence >= 0 && data.lastSequence <= 1000000000)
+        ) &&
+        isValidOptionalString(data, 'prefix', 1, 16) &&
+        isValidTimestampOrMillis(data, 'updatedAtMillis') &&
+        isValidTimestampOrMillis(data, 'updatedAt');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Staff Profiles (ADMIN, TRIASE, DOKTER)
+    match /users/{uid} {
+      // Authenticated user can fetch their own profile (to check active/role state);
+      // active staff can read/list staff directory (e.g., available doctors).
+      allow get: if isOwner(uid) || isActiveStaff();
+      allow list: if isActiveStaff();
+
+      // Only ADMIN can provision or remove staff accounts.
+      allow create: if isAdmin() && isValidUser(request.resource.data, uid);
+      allow delete: if isAdmin();
+
+      // ADMIN can update any staff profile.
+      // DOKTER can update ONLY their own operational status (statusDokter, tiketAktifId).
+      // TRIASE can update ONLY operational status on DOKTER profiles during allocation.
+      allow update: if isValidUser(request.resource.data, uid) &&
+        uidNotModified() &&
+        (
+          isAdmin() ||
+          (isDokter() && isOwner(uid) && resource.data.role == 'DOKTER' &&
+            isDoctorOperationalUpdate()) ||
+          (isTriase() && resource.data.role == 'DOKTER' &&
+            isDoctorOperationalUpdate())
+        );
+    }
+
+    // 2. Sensitive Patient Identity Records (Strictly NO Guest/Public Access)
+    match /patients/{idPasien} {
+      allow read: if isActiveStaff();
+      allow create: if (isTriase() || isAdmin()) &&
+        isValidPatient(request.resource.data, idPasien);
+      allow update: if (isTriase() || isAdmin()) &&
+        isValidPatient(request.resource.data, idPasien) &&
+        areImmutableFieldsUnchanged(['idPasien', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // 3. Emergency Queue Tickets (Strictly NO Guest/Public Access)
+    match /tickets/{idTiket} {
+      allow read: if isActiveStaff();
+      allow create: if (isTriase() || isAdmin()) &&
+        isValidTicket(request.resource.data, idTiket) &&
+        request.resource.data.status == 'MENUNGGU';
+      allow update: if isValidTicket(request.resource.data, idTiket) &&
+        areImmutableFieldsUnchanged([
+          'idTiket', 'nomorTiket', 'idPasien',
+          'waktuKedatanganMillis', 'idPetugasTriase', 'createdAt'
+        ]) &&
+        isValidTicketStatusTransition(resource.data.status, request.resource.data.status) &&
+        (
+          isTriase() ||
+          isAdmin() ||
+          (
+            isDokter() &&
+            'idDokter' in resource.data &&
+            resource.data.idDokter == request.auth.uid &&
+            resource.data.status == 'DITANGANI' &&
+            request.resource.data.status == 'SELESAI' &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'catatanTindakan', 'waktuSelesaiMillis', 'updatedAt']) &&
+            'catatanTindakan' in request.resource.data &&
+            request.resource.data.catatanTindakan is map &&
+            'waktuSelesaiMillis' in request.resource.data &&
+            request.resource.data.waktuSelesaiMillis is int &&
+            request.resource.data.waktuSelesaiMillis > 0
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    // 4. Examination Rooms
+    match /rooms/{idRuang} {
+      allow read: if isActiveStaff();
+      allow create: if isAdmin() && isValidRoom(request.resource.data, idRuang);
+      allow update: if isValidRoom(request.resource.data, idRuang) &&
+        areImmutableFieldsUnchanged(['idRuang', 'jenisRuang', 'createdAt']) &&
+        (
+          isAdmin() ||
+          (
+            (isTriase() || isDokter()) &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['statusRuang', 'tiketAktifId', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    // 5. Medical Facilities / Equipment
+    match /facilities/{idFasilitas} {
+      allow read: if isActiveStaff();
+      allow create: if isAdmin() && isValidFacility(request.resource.data, idFasilitas);
+      allow update: if isValidFacility(request.resource.data, idFasilitas) &&
+        areImmutableFieldsUnchanged(['idFasilitas', 'jenis', 'createdAt']) &&
+        (
+          isAdmin() ||
+          (
+            (isTriase() || isDokter()) &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'tiketAktifId', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    // 6. Active & Historical Resource Allocations
+    match /allocations/{idAlokasi} {
+      allow read: if isActiveStaff();
+      allow create: if (isTriase() || isAdmin()) &&
+        isValidAllocation(request.resource.data, idAlokasi);
+      allow update: if isValidAllocation(request.resource.data, idAlokasi) &&
+        areImmutableFieldsUnchanged([
+          'idAlokasi', 'idTiket', 'idDokter', 'idRuang',
+          'waktuMulaiMillis', 'createdAt'
+        ]) &&
+        (
+          isTriase() ||
+          isAdmin() ||
+          (
+            isDokter() &&
+            resource.data.idDokter == request.auth.uid &&
+            resource.data.aktif == true &&
+            request.resource.data.aktif == false &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['aktif', 'waktuSelesaiMillis', 'updatedAt']) &&
+            'waktuSelesaiMillis' in request.resource.data &&
+            request.resource.data.waktuSelesaiMillis is int &&
+            request.resource.data.waktuSelesaiMillis > 0
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    // 7. Non-Sensitive Public Ticket Status Projection (Guest Lookup)
+    match /public_ticket_status/{nomorTiket} {
+      // CRITICAL PRIVACY RULE: Unauthenticated Guests may ONLY get a single
+      // known ticket by exact nomorTiket; listing/enumerating all ER tickets is forbidden.
+      allow get: if true;
+      allow list: if isActiveStaff();
+      allow create, update: if isActiveStaff() &&
+        isValidPublicTicketStatus(request.resource.data, nomorTiket);
+      allow delete: if isAdmin();
+    }
+
+    // 8. Atomic Sequence Counters (e.g., counters/ticket_sequence)
+    match /counters/{counterId} {
+      allow read: if isTriase() || isAdmin();
+      allow create, update: if (isTriase() || isAdmin()) &&
+        isValidCounter(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 9. Default Deny All Other Paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

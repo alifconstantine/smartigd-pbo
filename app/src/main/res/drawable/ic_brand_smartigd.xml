@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <!-- Perfect Circle Brand Mark (Cal.com monochrome circular emblem) -->
+    <path
+        android:fillColor="@color/color_primary"
+        android:pathData="M28,2 A26,26 0 1,0 28,54 A26,26 0 1,0 28,2 Z" />
+    <path
+        android:fillColor="@color/color_on_primary"
+        android:pathData="M24.5,14 L31.5,14 L31.5,24.5 L42,24.5 L42,31.5 L31.5,31.5 L31.5,42 L24.5,42 L24.5,31.5 L14,31.5 L14,24.5 L24.5,24.5 Z" />
+    <path
+        android:strokeColor="@color/color_primary"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M16,28 L22,28 L25,21 L30,35 L33,28 L40,28" />
+</vector>

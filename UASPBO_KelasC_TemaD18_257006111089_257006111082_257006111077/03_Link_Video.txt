@@ -1,0 +1,4 @@
+# Tautan Video Demonstrasi Aplikasi SmartIGD (Maksimal 5 Menit)
+# Ganti baris di bawah ini dengan tautan YouTube / Google Drive yang dapat diakses publik sebelum mengompres folder menjadi .rar:
+
+https://youtu.be/ISI_LINK_VIDEO_DEMO_DISINI

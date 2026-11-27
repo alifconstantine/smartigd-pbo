@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SmartIGD</string>
+    <string name="app_subtitle">Sistem Antrean Instalasi Gawat Darurat</string>
+
+    <!-- Welcome / Landing -->
+    <string name="welcome_patient_title">Pasien &amp; Keluarga</string>
+    <string name="welcome_patient_desc">Pantau posisi antrean, prioritas triase, estimasi tunggu, serta info dokter dan ruang secara langsung menggunakan nomor tiket dan kode verifikasi.</string>
+    <string name="welcome_patient_cta">Pantau tiket antrean</string>
+    <string name="welcome_staff_label">Petugas rumah sakit?</string>
+    <string name="welcome_staff_cta">Masuk sebagai staf medis</string>
+
+    <!-- Staff Login -->
+    <string name="staff_login_title">Masuk staf medis</string>
+    <string name="staff_login_subtitle">Gunakan akun terdaftar untuk peran Triase, Dokter, atau Admin IGD.</string>
+    <string name="hint_email">Email staf</string>
+    <string name="hint_password">Kata sandi</string>
+    <string name="btn_login_staff">Masuk</string>
+    <string name="staff_login_note">Akun staf didaftarkan oleh Koordinator / Admin IGD.</string>
+
+    <!-- Guest Ticket -->
+    <string name="guest_title">Pantau tiket antrean</string>
+    <string name="guest_subtitle">Masukkan nomor tiket dan kode verifikasi 4 digit dari meja triase.</string>
+    <string name="hint_ticket_number">Nomor tiket (contoh: IGD-001)</string>
+    <string name="hint_verification_code">Kode verifikasi 4 digit</string>
+    <string name="btn_check_ticket">Periksa status tiket</string>
+
+    <!-- Common Actions -->
+    <string name="action_logout">Keluar</string>
+    <string name="action_allocate_next">Alokasikan pasien teratas</string>
+    <string name="action_save_triage">Simpan &amp; masukkan antrean</string>
+    <string name="action_complete_handling">Selesaikan penanganan</string>
+    <string name="action_finish_sterilization">Tandai selesai steril</string>
+    <string name="action_run_simulation">Jalankan simulasi lonjakan</string>
+</resources>

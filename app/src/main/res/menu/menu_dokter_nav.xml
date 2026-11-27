@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_dokter_active"
+        android:icon="@drawable/ic_stethoscope"
+        android:title="Pasien Aktif" />
+    <item
+        android:id="@+id/nav_dokter_history"
+        android:icon="@drawable/ic_triage"
+        android:title="Riwayat" />
+</menu>

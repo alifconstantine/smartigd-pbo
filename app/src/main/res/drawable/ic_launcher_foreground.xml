@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Centered strictly within Android Adaptive Icon 66dp circular safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,32 L60,32 L60,48 L76,48 L76,60 L60,60 L60,76 L48,76 L48,60 L32,60 L32,48 L48,48 Z" />
+    <path
+        android:strokeColor="#111111"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M35,54 L45,54 L49,43 L56,65 L61,54 L73,54" />
+</vector>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "310319980234",
+    "project_id": "pbo-project-5c905",
+    "storage_bucket": "pbo-project-5c905.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:310319980234:android:8a48705130f68a58a55e33",
+        "android_client_info": {
+          "package_name": "id.ac.unsil.pbo.smartigd"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyApQcsCZOyytnZYRtp0DHXL9fnK_3OCo2c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

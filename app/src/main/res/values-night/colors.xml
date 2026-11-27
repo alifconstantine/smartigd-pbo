@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cal.com Monochrome Precision Palette (Dark Mode) -->
+    <color name="color_primary">#FFFFFF</color>
+    <color name="color_primary_active">#E4E4E7</color>
+    <color name="color_on_primary">#111111</color>
+    <color name="color_primary_container">#27272A</color>
+    <color name="color_on_primary_container">#FFFFFF</color>
+
+    <color name="color_secondary">#D4D4D8</color>
+    <color name="color_on_secondary">#111111</color>
+    <color name="color_secondary_container">#27272A</color>
+    <color name="color_on_secondary_container">#FAFAFA</color>
+
+    <color name="color_tertiary">#60A5FA</color>
+    <color name="color_on_tertiary">#111111</color>
+
+    <!-- Surfaces & Neutrals -->
+    <color name="color_canvas">#101010</color>
+    <color name="color_surface_soft">#18181B</color>
+    <color name="color_surface_card">#1A1A1A</color>
+    <color name="color_surface">#1A1A1A</color>
+    <color name="color_surface_variant">#27272A</color>
+    <color name="color_outline_variant">#27272A</color>
+    <color name="color_surface_dark">#1F1F23</color>
+    <color name="color_on_dark">#FFFFFF</color>
+    <color name="color_on_dark_soft">#A1A1AA</color>
+
+    <color name="color_text_primary">#FFFFFF</color>
+    <color name="color_text_body">#D4D4D8</color>
+    <color name="color_text_secondary">#A1A1AA</color>
+
+    <!-- Semantic Clinical Signals (Dark Mode) -->
+    <color name="triage_merah_solid">#EF4444</color>
+    <color name="triage_merah_text">#FCA5A5</color>
+    <color name="triage_merah_container">#3B1212</color>
+
+    <color name="triage_kuning_solid">#F59E0B</color>
+    <color name="triage_kuning_text">#FDE68A</color>
+    <color name="triage_kuning_container">#382509</color>
+
+    <color name="triage_hijau_solid">#10B981</color>
+    <color name="triage_hijau_text">#6EE7B7</color>
+    <color name="triage_hijau_container">#0D3324</color>
+
+    <color name="status_sterilisasi_solid">#A78BFA</color>
+    <color name="status_sterilisasi_text">#DDD6FE</color>
+    <color name="status_sterilisasi_container">#291A4E</color>
+
+    <color name="status_idle_solid">#A1A1AA</color>
+    <color name="status_idle_text">#D4D4D8</color>
+    <color name="status_idle_container">#27272A</color>
+</resources>
