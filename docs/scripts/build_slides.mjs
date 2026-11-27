@@ -16,8 +16,6 @@ const C = {
   line: '52525B',      // Thin top horizontal rule
   body: '18181B',      // Crisp readable body ink
   muted: '52525B',     // Secondary caption
-  purpleDot: '8A12F5', // Vibrant purple accent dot (cover/dividers)
-  blueDot: '0D47A1',   // Cobalt blue accent dot (section headings & closing)
   white: 'FFFFFF',
 };
 
@@ -71,11 +69,6 @@ function addCharcoalBox(slide, x, y, w, h, headerTitle, bodyRuns) {
 {
   const s = pptx.addSlide();
   addTopRule(s);
-
-  // Signature purple dot top-right
-  s.addShape(pptx.ShapeType.ellipse, {
-    x: 11.0, y: 1.38, w: 0.44, h: 0.44, fill: { color: C.purpleDot },
-  });
 
   s.addText('UAS Pemrograman Berorientasi Objek · Tema D18', {
     x: 0.9, y: 1.38, w: 9.5, h: 0.45,
