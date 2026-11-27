@@ -6,328 +6,508 @@ pptx.layout = 'LAYOUT_WIDE'; // 13.33 x 7.5 in
 pptx.author = 'Alif Farhanul Hakim, Acep Hermawan, Bimbim Dany Saputra';
 pptx.title = 'SmartIGD — Smart Hospital Emergency Queue System (Tema D18)';
 
+// Exact Palette from Reference Deck (Praktikum PBO UNSIL Editorial Style)
 const C = {
-  bg: 'FFFFFF',
-  dark: '111111',
-  card: 'F5F5F5',
-  border: 'E5E7EB',
-  body: '374151',
-  muted: '6B7280',
-  red: 'EF4444',
-  redBg: 'FEF2F2',
-  amber: 'D97706',
-  amberBg: 'FFFBEB',
-  green: '10B981',
-  greenBg: 'ECFDF5',
-  violet: '7C3AED',
-  violetBg: 'F5F3FF',
+  bg: 'F4F3FA',        // Soft cool lavender off-white canvas
+  ink: '000000',       // Pure bold headline black
+  heading: '3F3F46',   // Charcoal slide heading
+  headerBar: '484848', // Signature dark charcoal box header bar
+  border: '3F3F46',    // Crisp 1pt frame border
+  line: '52525B',      // Thin top horizontal rule
+  body: '18181B',      // Crisp readable body ink
+  muted: '52525B',     // Secondary caption
+  purpleDot: '8A12F5', // Vibrant purple accent dot (cover/dividers)
+  blueDot: '0D47A1',   // Cobalt blue accent dot (section headings & closing)
+  white: 'FFFFFF',
 };
 
 const FONT = 'Segoe UI';
 
-function addHeader(slide, title, subtitle, pageNum) {
+function addTopRule(slide) {
   slide.background = { color: C.bg };
-  slide.addText(title, {
-    x: 0.65, y: 0.42, w: 10.8, h: 0.55,
-    fontFace: FONT, fontSize: 24, bold: true, color: C.dark,
-  });
-  if (subtitle) {
-    slide.addText(subtitle, {
-      x: 0.65, y: 0.96, w: 11.5, h: 0.32,
-      fontFace: FONT, fontSize: 12, color: C.muted,
-    });
-  }
+  // Full-width thin hairline + bold left accent bar (exact reference signature)
   slide.addShape(pptx.ShapeType.line, {
-    x: 0.65, y: 1.36, w: 12.03, h: 0, line: { color: C.border, width: 1 },
+    x: 0.9, y: 0.52, w: 11.53, h: 0, line: { color: C.line, width: 0.9 },
   });
-  slide.addText(`SmartIGD · UAS PBO 2026 · Kelas C`, {
-    x: 0.65, y: 7.05, w: 6, h: 0.28, fontFace: FONT, fontSize: 9.5, color: C.muted,
-  });
-  slide.addText(`${pageNum} / 13`, {
-    x: 11.4, y: 7.05, w: 1.28, h: 0.28, align: 'right', fontFace: FONT, fontSize: 9.5, color: C.muted,
+  slide.addShape(pptx.ShapeType.line, {
+    x: 0.9, y: 0.52, w: 1.15, h: 0, line: { color: C.ink, width: 2.6 },
   });
 }
 
-function addCard(slide, x, y, w, h, title, body, fill = C.card, titleColor = C.dark) {
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x, y, w, h, rectRadius: 0.12, fill: { color: fill }, line: { color: C.border, width: 0.75 },
-  });
+function addSlideHeading(slide, title, dotOffsetX, pageNum) {
+  addTopRule(slide);
   slide.addText(title, {
-    x: x + 0.22, y: y + 0.18, w: w - 0.44, h: 0.36,
-    fontFace: FONT, fontSize: 14, bold: true, color: titleColor,
+    x: 0.9, y: 0.68, w: 10.5, h: 0.55,
+    fontFace: FONT, fontSize: 28, bold: true, color: C.heading, charSpacing: -0.8,
   });
-  slide.addText(body, {
-    x: x + 0.22, y: y + 0.58, w: w - 0.44, h: h - 0.72,
-    fontFace: FONT, fontSize: 11.5, color: C.body, valign: 'top', lineSpacingMultiple: 1.2,
+  // Signature cobalt blue dot near the heading
+  slide.addShape(pptx.ShapeType.ellipse, {
+    x: dotOffsetX, y: 0.62, w: 0.24, h: 0.24, fill: { color: C.blueDot },
+  });
+  slide.addText(`${pageNum} / 14`, {
+    x: 11.4, y: 7.05, w: 1.03, h: 0.25, align: 'right',
+    fontFace: FONT, fontSize: 9.5, color: C.muted,
   });
 }
 
-// SLIDE 1 — COVER (Dark Cal.com Anchor)
-{
-  const s = pptx.addSlide();
-  s.background = { color: C.dark };
-  s.addImage({ path: path.resolve('docs/assets/logounsil.png'), x: 0.75, y: 0.65, w: 1.05, h: 1.05 });
-  s.addText('UAS PEMROGRAMAN BERORIENTASI OBJEK · TEMA D18', {
-    x: 2.0, y: 0.85, w: 9, h: 0.3, fontFace: FONT, fontSize: 11, bold: true, color: 'A1A1AA',
+function addCharcoalBox(slide, x, y, w, h, headerTitle, bodyRuns) {
+  // Sharp outer frame (rectRadius = 0, exact reference style)
+  slide.addShape(pptx.ShapeType.rect, {
+    x, y, w, h, fill: { color: C.bg }, line: { color: C.border, width: 1.1 },
   });
-  s.addText('Program Studi Informatika · Universitas Siliwangi · Kelas C', {
-    x: 2.0, y: 1.15, w: 9, h: 0.3, fontFace: FONT, fontSize: 11, color: 'D4D4D8',
+  // Charcoal header bar
+  const barH = 0.52;
+  slide.addShape(pptx.ShapeType.rect, {
+    x, y, w, h: barH, fill: { color: C.headerBar }, line: { color: C.headerBar, width: 0 },
   });
-
-  s.addText('SmartIGD', {
-    x: 0.75, y: 2.15, w: 11.5, h: 0.85, fontFace: FONT, fontSize: 44, bold: true, color: 'FFFFFF',
+  slide.addText(headerTitle, {
+    x: x + 0.2, y: y + 0.06, w: w - 0.4, h: barH - 0.1,
+    fontFace: FONT, fontSize: 16.5, bold: false, color: C.white, valign: 'middle',
   });
-  s.addText('Smart Hospital Emergency Queue System berbasis Android Native Java, Material Design 3, dan Cloud Firestore', {
-    x: 0.75, y: 3.05, w: 10.5, h: 0.75, fontFace: FONT, fontSize: 17, color: 'D4D4D8',
-  });
-
-  // Triage accent dots
-  s.addShape(pptx.ShapeType.ellipse, { x: 0.75, y: 4.1, w: 0.18, h: 0.18, fill: { color: C.red } });
-  s.addText('Resusitasi', { x: 1.0, y: 4.04, w: 1.3, h: 0.3, fontFace: FONT, fontSize: 11, color: 'FCA5A5' });
-  s.addShape(pptx.ShapeType.ellipse, { x: 2.35, y: 4.1, w: 0.18, h: 0.18, fill: { color: C.amber } });
-  s.addText('Gawat', { x: 2.6, y: 4.04, w: 1.0, h: 0.3, fontFace: FONT, fontSize: 11, color: 'FDE68A' });
-  s.addShape(pptx.ShapeType.ellipse, { x: 3.65, y: 4.1, w: 0.18, h: 0.18, fill: { color: C.green } });
-  s.addText('Semi-Darurat', { x: 3.9, y: 4.04, w: 1.6, h: 0.3, fontFace: FONT, fontSize: 11, color: '6EE7B7' });
-
-  s.addShape(pptx.ShapeType.roundRect, {
-    x: 0.75, y: 4.85, w: 11.8, h: 1.8, rectRadius: 0.12, fill: { color: '1A1A1A' }, line: { color: '27272A', width: 1 },
-  });
-  s.addText(
-    'Anggota Kelompok (Kelas C):\n' +
-    '1. Alif Farhanul Hakim (257006111089)   ·   2. Acep Hermawan (257006111082)   ·   3. Bimbim Dany Saputra (257006111077)\n\n' +
-    'Dosen Pengampu: Rohmat Gunawan, M.T.   ·   Semester Ganjil 2026/2027',
-    { x: 1.0, y: 5.08, w: 11.3, h: 1.35, fontFace: FONT, fontSize: 12.5, color: 'E4E4E7', lineSpacingMultiple: 1.25 }
-  );
+  // Body content
+  const opts = {
+    x: x + 0.22, y: y + barH + 0.14, w: w - 0.44, h: h - barH - 0.24,
+    fontFace: FONT, fontSize: 14.5, color: C.body, valign: 'top', lineSpacingMultiple: 1.25,
+  };
+  if (typeof bodyRuns === 'string') {
+    slide.addText(bodyRuns, opts);
+  } else {
+    slide.addText(bodyRuns, opts);
+  }
 }
 
-// SLIDE 2 — MASALAH & SOLUSI
+// =========================================================================
+// SLIDE 1 — COVER (Exact Reference Page 1 Style)
+// =========================================================================
 {
   const s = pptx.addSlide();
-  addHeader(s, 'Permasalahan IGD & Solusi SmartIGD', 'Mengapa sistem antrean IGD tidak cukup menggunakan urutan kedatangan FIFO biasa', 2);
+  addTopRule(s);
 
-  addCard(s, 0.65, 1.65, 3.8, 2.35, '1. Risiko Penundaan Kritis',
-    'Antrean FIFO murni menunda pasien kritis (SpO2 < 90%, henti napas, nyeri dada akut) di belakang kasus ringan.');
-  addCard(s, 4.75, 1.65, 3.8, 2.35, '2. Starvation & Bentrok Resource',
-    'Pasien Hijau bisa menunggu tanpa batas, sementara pencatatan manual rawan bentrok Dokter, Ruang, dan Alat Medis.');
-  addCard(s, 8.85, 1.65, 3.8, 2.35, '3. Ruang Tunggu Tanpa Kepastian',
-    'Keluarga pasien tidak tahu posisi antrean dan ruang penanganan, namun data medis juga tidak boleh dibuka bebas.');
-
-  s.addShape(pptx.ShapeType.roundRect, {
-    x: 0.65, y: 4.35, w: 12.03, h: 2.35, rectRadius: 0.14, fill: { color: C.dark },
+  // Signature purple dot top-right
+  s.addShape(pptx.ShapeType.ellipse, {
+    x: 11.0, y: 1.38, w: 0.44, h: 0.44, fill: { color: C.purpleDot },
   });
-  s.addText('Solusi: SmartIGD (Android Native Java + Cloud Firestore)', {
-    x: 0.95, y: 4.58, w: 11.4, h: 0.42, fontFace: FONT, fontSize: 16, bold: true, color: 'FFFFFF',
+
+  s.addText('UAS Pemrograman Berorientasi Objek · Tema D18', {
+    x: 0.9, y: 1.38, w: 9.5, h: 0.45,
+    fontFace: FONT, fontSize: 21, color: C.heading,
   });
-  s.addText(
-    '• Rekomendasi triase otomatis dari 6 tanda vital + PriorityQueue dinamis dengan anti-starvation aging.\n' +
-    '• Alokasi atomik Dokter + Ruang (Resusitasi/Tindakan/Observasi) + Fasilitas Medis + siklus sterilisasi ruang.\n' +
-    '• Akses 4 peran realtime (Admin, Triase, Dokter via Firebase Auth; Pasien/Keluarga via Nomor Tiket + PIN 4 digit).',
-    { x: 0.95, y: 5.1, w: 11.4, h: 1.4, fontFace: FONT, fontSize: 12.5, color: 'D4D4D8', lineSpacingMultiple: 1.3 }
-  );
+
+  s.addText('SmartIGD:\nEmergency Queue System', {
+    x: 0.9, y: 1.92, w: 10.8, h: 1.85,
+    fontFace: FONT, fontSize: 46, bold: true, color: C.ink, charSpacing: -1.5, lineSpacingMultiple: 0.98,
+  });
+
+  s.addText('Android Native Java · Material 3 · Cloud Firestore', {
+    x: 0.9, y: 3.92, w: 11.2, h: 0.55,
+    fontFace: FONT, fontSize: 23, color: C.heading,
+  });
+
+  s.addText('Program Studi Informatika - Universitas Siliwangi · Kelas C · Dosen: Rohmat Gunawan, M.T.', {
+    x: 0.9, y: 4.52, w: 11.4, h: 0.4,
+    fontFace: FONT, fontSize: 14, bold: true, color: C.heading,
+  });
+
+  // UNSIL Logo bottom-left (like Java logo in reference!)
+  s.addImage({ path: path.resolve('docs/assets/logounsil.png'), x: 0.9, y: 5.55, w: 1.25, h: 1.25 });
+
+  // 3 Anggota Kelompok bottom-right
+  s.addText([
+    { text: 'Disusun oleh Kelompok Kelas C:\n', options: { bold: true, color: C.heading } },
+    { text: '1. Alif Farhanul Hakim (257006111089)\n' },
+    { text: '2. Acep Hermawan (257006111082)\n' },
+    { text: '3. Bimbim Dany Saputra (257006111077)' },
+  ], {
+    x: 2.5, y: 5.6, w: 9.5, h: 1.25,
+    fontFace: FONT, fontSize: 13.5, color: C.body, lineSpacingMultiple: 1.2,
+  });
 }
 
-// SLIDE 3 — OOA: AKTOR & ATURAN BISNIS
+// =========================================================================
+// SLIDE 2 — PERMASALAHAN & SOLUSI (Stacked Charcoal Boxes, Reference Page 3)
+// =========================================================================
 {
   const s = pptx.addSlide();
-  addHeader(s, 'Object-Oriented Analysis (OOA): Aktor & Aturan Bisnis', '4 aktor utama, 10 kebutuhan fungsional, 5 nonfungsional, dan rumus prioritas klinis', 3);
+  addSlideHeading(s, 'Latar Belakang & Solusi', 5.35, 2);
 
-  addCard(s, 0.65, 1.6, 2.85, 2.35, 'Pasien / Keluarga',
-    'Tanpa login. Cek status tiket, posisi antrean, estimasi tunggu, dan info Dokter/Ruang via PIN 4 digit.', C.greenBg, '065F46');
-  addCard(s, 3.7, 1.6, 2.85, 2.35, 'Petugas Triase',
-    'Registrasi pasien, 6 tanda vital, rekomendasi & override prioritas, eskalasi, dan alokasi otomatis.', C.amberBg, '92400E');
-  addCard(s, 6.75, 1.6, 2.85, 2.35, 'Dokter IGD',
-    'Ubah status jaga, lihat pasien aktif & alat medis, catat tindakan, selesaikan penanganan & riwayat.', C.card, C.dark);
-  addCard(s, 9.8, 1.6, 2.88, 2.35, 'Admin IGD',
-    'Dashboard okupansi, kelola Ruang (sterilisasi), Alat Medis, Staf, dan Panel Simulasi Lonjakan.', C.violetBg, '5B21B6');
+  addCharcoalBox(s, 0.9, 1.48, 11.53, 3.25, 'Permasalahan Antrean IGD', [
+    { text: 'Antrean FIFO murni ', options: { bold: true } },
+    { text: 'berisiko menunda penanganan pasien kritis seperti henti napas atau nyeri dada akut di belakang kasus ringan.\n\n' },
+    { text: 'Tanpa aging, ', options: { bold: true } },
+    { text: 'pasien kategori semi-darurat (Hijau) dapat mengalami starvation, sementara pengelolaan manual Dokter, Ruang, dan Alat Medis rawan bentrok dan lupa sterilisasi.' },
+  ]);
 
-  addCard(s, 0.65, 4.2, 12.03, 2.55, 'Rumus Skor Prioritas & Anti-Starvation Aging (PriorityPolicy.java)',
-    '• MERAH (Resusitasi) : 1000 + (15 × menitMenunggu) — tanpa batas atas, tidak pernah disalip pasien non-Merah.\n' +
-    '• KUNING (Gawat)     :  500 + min(450, 8 × menitMenunggu) — maksimum 950 (selalu di bawah Merah).\n' +
-    '• HIJAU (Semi-Darurat):  100 + min(450, 6 × menitMenunggu) — maksimum 550 (setelah ~67 mnt dapat naik di atas Kuning baru).\n' +
-    '• Tie-breaker FIFO   : Jika skor identik, pasien dengan waktuKedatanganMillis lebih awal dipanggil terlebih dahulu.');
+  addCharcoalBox(s, 0.9, 5.0, 11.53, 1.85, 'Solusi SmartIGD (Tema D18)', [
+    { text: 'Aplikasi Android Native Java + Cloud Firestore ', options: { bold: true } },
+    { text: 'yang menggabungkan rekomendasi triase otomatis, PriorityQueue ber-aging, alokasi atomik 3 sumber daya, serta pemantauan tiket keluarga ber-PIN 4 digit.' },
+  ]);
 }
 
-// SLIDE 4 — OOA: USE CASE DIAGRAM
+// =========================================================================
+// SLIDE 3 — OOA: AKTOR & ATURAN BISNIS (Reference Page 4 & 6)
+// =========================================================================
 {
   const s = pptx.addSlide();
-  addHeader(s, 'OOA: Use Case Diagram & Skenario Utama', '12 use case terpetakan pada 4 aktor dan 4 Use Case Scenario lengkap pada laporan', 4);
-  s.addImage({ path: path.resolve('docs/diagrams/01_use_case_diagram.png'), x: 0.85, y: 1.5, w: 11.6, h: 5.35, sizing: { type: 'contain', w: 11.6, h: 5.35 } });
+  addSlideHeading(s, 'Object-Oriented Analysis (OOA)', 6.65, 3);
+
+  addCharcoalBox(s, 0.9, 1.48, 11.53, 2.7, '4 Aktor & 10 Kebutuhan Fungsional', [
+    { text: '• Pasien / Keluarga (Guest): ', options: { bold: true } },
+    { text: 'Cek status tiket, posisi antrean, estimasi tunggu, & ruang via PIN 4 digit tanpa login.\n' },
+    { text: '• Petugas Triase: ', options: { bold: true } },
+    { text: 'Registrasi 6 tanda vital, rekomendasi otomatis, eskalasi prioritas, dan alokasi otomatis.\n' },
+    { text: '• Dokter IGD: ', options: { bold: true } },
+    { text: 'Atur status jaga, lihat pasien aktif & alat, catat tindakan, selesaikan penanganan & riwayat.\n' },
+    { text: '• Admin IGD: ', options: { bold: true } },
+    { text: 'Dashboard okupansi, CRUD Ruang (sterilisasi), Alat, Staf, dan Simulasi Lonjakan.' },
+  ]);
+
+  addCharcoalBox(s, 0.9, 4.42, 11.53, 2.42, 'Aturan Skor Prioritas & Anti-Starvation Aging', [
+    { text: '• MERAH (Resusitasi): ', options: { bold: true } },
+    { text: '1000 + (15 × menitMenunggu) — tanpa cap, tidak pernah disalip non-Merah.\n' },
+    { text: '• KUNING (Gawat): ', options: { bold: true } },
+    { text: '500 + min(450, 8 × menitMenunggu) — maks 950 (selalu di bawah Merah).\n' },
+    { text: '• HIJAU (Semi-Darurat): ', options: { bold: true } },
+    { text: '100 + min(450, 6 × menitMenunggu) — maks 550 (mencegah starvation; tie-breaker FIFO).' },
+  ]);
 }
 
-// SLIDE 5 — OOD: DESIGN CLASS DIAGRAM
+// =========================================================================
+// SLIDE 4 — USE CASE DIAGRAM (Reference Page 12 Style)
+// =========================================================================
 {
   const s = pptx.addSlide();
-  addHeader(s, 'OOD: Design Class Diagram (Pure Java Core)', '31 kelas & enum domain bebas impor android.* dan firebase.* untuk pengujian JVM deterministik', 5);
-  s.addImage({ path: path.resolve('docs/diagrams/03_design_class_diagram.png'), x: 0.8, y: 1.48, w: 11.7, h: 5.4, sizing: { type: 'contain', w: 11.7, h: 5.4 } });
+  addSlideHeading(s, 'Use Case Diagram', 4.35, 4);
+
+  s.addShape(pptx.ShapeType.rect, {
+    x: 0.9, y: 1.42, w: 11.53, h: 4.3, fill: { color: C.white }, line: { color: C.border, width: 0.8 },
+  });
+  s.addImage({
+    path: path.resolve('docs/diagrams/01_use_case_diagram.png'),
+    x: 1.05, y: 1.48, w: 11.23, h: 4.18, sizing: { type: 'contain', w: 11.23, h: 4.18 },
+  });
+
+  s.addText([
+    { text: 'Use Case Diagram ', options: { bold: true } },
+    { text: 'memetakan 12 fitur utama pada 4 aktor. Seluruh staf (Triase, Dokter, Admin) terautentikasi lewat Firebase Auth, sedangkan Pasien hanya membaca proyeksi non-sensitif via PIN 4 digit.' },
+  ], {
+    x: 0.9, y: 5.92, w: 11.53, h: 0.95,
+    fontFace: FONT, fontSize: 15, color: C.body, lineSpacingMultiple: 1.25,
+  });
 }
 
-// SLIDE 6 — OOD: SEQUENCE & ACTIVITY
+// =========================================================================
+// SLIDE 5 — DESIGN CLASS DIAGRAM (Reference Page 14 Style)
+// =========================================================================
 {
   const s = pptx.addSlide();
-  addHeader(s, 'OOD: Sequence & Activity Diagram Alokasi Atomik', 'Menjamin tidak ada partial lock saat ruang atau alat wajib tidak tersedia', 6);
-  s.addImage({ path: path.resolve('docs/diagrams/05_seq_alokasi_atomik.png'), x: 0.55, y: 1.55, w: 6.2, h: 5.2, sizing: { type: 'contain', w: 6.2, h: 5.2 } });
-  s.addImage({ path: path.resolve('docs/diagrams/08_activity_alokasi_penanganan.png'), x: 6.85, y: 1.55, w: 5.95, h: 5.2, sizing: { type: 'contain', w: 5.95, h: 5.2 } });
+  addSlideHeading(s, 'Design Class Diagram', 4.85, 5);
+
+  s.addShape(pptx.ShapeType.rect, {
+    x: 0.9, y: 1.42, w: 11.53, h: 4.45, fill: { color: C.white }, line: { color: C.border, width: 0.8 },
+  });
+  s.addImage({
+    path: path.resolve('docs/diagrams/03_design_class_diagram.png'),
+    x: 1.0, y: 1.48, w: 11.33, h: 4.33, sizing: { type: 'contain', w: 11.33, h: 4.33 },
+  });
+
+  s.addText([
+    { text: 'Design Class Diagram ', options: { bold: true } },
+    { text: 'merinci 31 kelas dan enum domain Pure Java (0 impor android.* maupun firebase.*), mencakup abstract class ' },
+    { text: 'User & RuangPemeriksaan', options: { bold: true } },
+    { text: ', serta interface ' },
+    { text: 'Prioritizable, Allocatable, dan Repository<T,ID>.', options: { bold: true } },
+  ], {
+    x: 0.9, y: 6.0, w: 11.53, h: 0.88,
+    fontFace: FONT, fontSize: 14.5, color: C.body, lineSpacingMultiple: 1.22,
+  });
 }
 
-// SLIDE 7 — OOD: FIRESTORE & SECURITY RULES
+// =========================================================================
+// SLIDE 6 — SEQUENCE DIAGRAM ALOKASI ATOMIK (Split, Reference Page 10 & 16)
+// =========================================================================
 {
   const s = pptx.addSlide();
-  addHeader(s, 'OOD: Skema Cloud Firestore & Privasi Data (pbo-project-5c905)', '8 koleksi realtime + RBAC firestore.rules + isolasi proyeksi publik untuk Guest', 7);
+  addSlideHeading(s, 'Sequence Diagram: Alokasi Atomik', 6.95, 6);
+
+  s.addShape(pptx.ShapeType.rect, {
+    x: 0.9, y: 1.48, w: 7.1, h: 5.28, fill: { color: C.white }, line: { color: C.border, width: 0.8 },
+  });
+  s.addImage({
+    path: path.resolve('docs/diagrams/05_seq_alokasi_atomik.png'),
+    x: 1.0, y: 1.56, w: 6.9, h: 5.12, sizing: { type: 'contain', w: 6.9, h: 5.12 },
+  });
+
+  s.addShape(pptx.ShapeType.rect, {
+    x: 8.25, y: 1.48, w: 4.18, h: 5.28, fill: { color: C.bg }, line: { color: C.border, width: 1.1 },
+  });
+  s.addText([
+    { text: 'Alokasi Atomik ', options: { bold: true } },
+    { text: 'memastikan pasien prioritas tertinggi hanya dikeluarkan dari ' },
+    { text: 'PriorityQueue ', options: { bold: true } },
+    { text: 'setelah tiga sumber daya tervalidasi siap sekaligus:\n\n' },
+    { text: '1. Dokter tersedia ', options: { bold: true } },
+    { text: 'dengan skor kecocokan spesialisasi tertinggi.\n' },
+    { text: '2. Ruang kompatibel ', options: { bold: true } },
+    { text: '(Merah → Resusitasi, Kuning → Tindakan, Hijau → Observasi).\n' },
+    { text: '3. Alat medis wajib ', options: { bold: true } },
+    { text: '(EKG & Oksigen).\n\nBila salah satu penuh, sistem melempar ' },
+    { text: 'ResourceNotAvailableException ', options: { bold: true } },
+    { text: 'tanpa partial lock.' },
+  ], {
+    x: 8.48, y: 1.7, w: 3.72, h: 4.85,
+    fontFace: FONT, fontSize: 13.5, color: C.body, valign: 'top', lineSpacingMultiple: 1.22,
+  });
+}
+
+// =========================================================================
+// SLIDE 7 — ACTIVITY DIAGRAM PENANGANAN & STERILISASI (Split, Ref Page 10)
+// =========================================================================
+{
+  const s = pptx.addSlide();
+  addSlideHeading(s, 'Activity Diagram: Penanganan & Sterilisasi', 8.0, 7);
+
+  s.addShape(pptx.ShapeType.rect, {
+    x: 0.9, y: 1.48, w: 6.8, h: 5.28, fill: { color: C.white }, line: { color: C.border, width: 0.8 },
+  });
+  s.addImage({
+    path: path.resolve('docs/diagrams/08_activity_alokasi_penanganan.png'),
+    x: 1.0, y: 1.56, w: 6.6, h: 5.12, sizing: { type: 'contain', w: 6.6, h: 5.12 },
+  });
+
+  s.addShape(pptx.ShapeType.rect, {
+    x: 7.95, y: 1.48, w: 4.48, h: 5.28, fill: { color: C.bg }, line: { color: C.border, width: 1.1 },
+  });
+  s.addText([
+    { text: 'Siklus Pembebasan Resource\n\n', options: { bold: true, fontSize: 16 } },
+    { text: 'Saat Dokter menyelesaikan penanganan (' },
+    { text: 'Pulang, Rawat Inap, atau Dirujuk', options: { bold: true } },
+    { text: '), method ' },
+    { text: 'bebaskanSemuaResource() ', options: { bold: true } },
+    { text: 'memanggil ' },
+    { text: 'bebaskan() ', options: { bold: true } },
+    { text: 'secara polimorfik:\n\n' },
+    { text: '• Dokter & Alat Medis ', options: { bold: true } },
+    { text: 'otomatis kembali TERSEDIA.\n' },
+    { text: '• Ruang Resusitasi / Tindakan ', options: { bold: true } },
+    { text: 'masuk status STERILISASI hingga Admin menandai selesai steril.\n' },
+    { text: '• Ruang Observasi ', options: { bold: true } },
+    { text: 'langsung kembali KOSONG.' },
+  ], {
+    x: 8.18, y: 1.7, w: 4.02, h: 4.85,
+    fontFace: FONT, fontSize: 13.8, color: C.body, valign: 'top', lineSpacingMultiple: 1.24,
+  });
+}
+
+// =========================================================================
+// SLIDE 8 — CLOUD FIRESTORE & SECURITY RULES
+// =========================================================================
+{
+  const s = pptx.addSlide();
+  addSlideHeading(s, 'Penyimpanan Data & Security Rules', 7.1, 8);
 
   const rows = [
-    [{ text: 'Koleksi', options: { bold: true, fill: C.dark, color: 'FFFFFF' } },
-     { text: 'Fungsi Utama', options: { bold: true, fill: C.dark, color: 'FFFFFF' } },
-     { text: 'Kebijakan Security Rules', options: { bold: true, fill: C.dark, color: 'FFFFFF' } }],
-    ['users/{uid}', 'Profil staf polimorfik (AdminIGD, PetugasTriase, Dokter)', 'Staf aktif read; Admin write; Dokter/Triase hanya status operasional'],
-    ['patients/{id}', 'Identitas & nomor rekam medis pasien', 'Hanya staf aktif (Guest ditolak 100%)'],
-    ['tickets/{id}', 'Tiket lengkap, 6 tanda vital, eskalasi, catatan tindakan', 'Staf aktif read; Triase/Admin write; Dokter selesaikan miliknya'],
-    ['rooms & facilities', '5 ruang (RES/TIN/OBS) & 7 alat medis + status sterilisasi', 'Staf aktif read; Admin CRUD; Triase/Dokter update status pakai'],
-    ['allocations/{id}', 'Sesi penanganan aktif & riwayat resource terikat', 'Triase/Admin create; Dokter tutup alokasinya sendiri'],
-    ['public_ticket_status', 'Proyeksi non-sensitif (inisial B*** S***, PIN, posisi)', 'Guest hanya get 1 doc (list dilarang!) + validasi PIN 4 digit'],
-    ['counters/ticket_sequence', 'Penomoran atomik IGD-001, IGD-002 via Transaction', 'Triase & Admin (field lastSequence tervalidasi)'],
+    [{ text: 'Koleksi Firestore (pbo-project-5c905)', options: { bold: true, fill: C.headerBar, color: C.white } },
+     { text: 'Isi Utama', options: { bold: true, fill: C.headerBar, color: C.white } },
+     { text: 'Akses RBAC (firestore.rules)', options: { bold: true, fill: C.headerBar, color: C.white } }],
+    ['users/{uid}', 'Profil staf polimorfik (ADMIN, TRIASE, DOKTER)', 'Staf read; Admin write; Dokter/Triase status jaga'],
+    ['patients & tickets', 'Identitas, 6 tanda vital, eskalasi, catatan tindakan', 'Hanya staf aktif; Guest ditolak 100%'],
+    ['rooms & facilities', '5 ruang (RES/TIN/OBS) & 7 alat medis + sterilisasi', 'Staf read; Admin CRUD; staf update operasional'],
+    ['allocations/{id}', 'Sesi penanganan aktif & riwayat resource terikat', 'Triase/Admin create; Dokter tutup miliknya'],
+    ['public_ticket_status', 'Inisial tersamarkan (B*** S***), PIN 4 digit, posisi', 'Guest hanya get 1 dokumen (list dilarang!)'],
+    ['counters/ticket_sequence', 'Penomoran atomik IGD-001 via Firestore Transaction', 'Triase & Admin (field lastSequence)'],
   ];
   s.addTable(rows, {
-    x: 0.65, y: 1.6, w: 12.03, h: 5.1, fontFace: FONT, fontSize: 11, color: C.body,
-    border: { pt: 0.75, color: C.border }, colW: [2.6, 4.7, 4.73], valign: 'middle',
+    x: 0.9, y: 1.5, w: 11.53, h: 3.9, fontFace: FONT, fontSize: 12.5, color: C.body,
+    fill: C.white, border: { pt: 0.9, color: C.border }, colW: [3.2, 4.4, 3.93], valign: 'middle',
   });
+
+  addCharcoalBox(s, 0.9, 5.6, 11.53, 1.28, 'Menjaga Enkapsulasi Domain dengan FirestoreMappers',
+    'Konversi Map ↔ Objek Domain dilakukan lewat FirestoreMappers, UserFactory, RuangFactory, dan TiketAntrean.restore(...) sehingga kelas model tidak memerlukan public no-arg constructor.');
 }
 
-// SLIDE 8 — OOP: 4 PILAR & RELASI KELAS
+// =========================================================================
+// SLIDE 9 — IMPLEMENTASI 4 PILAR OOP & RELASI KELAS
+// =========================================================================
 {
   const s = pptx.addSlide();
-  addHeader(s, 'OOP: Penerapan 4 Pilar & Relasi Antarkelas', 'Terimplementasi eksplisit pada package id.ac.unsil.pbo.smartigd.model & service', 8);
+  addSlideHeading(s, 'Implementasi 4 Pilar OOP & Relasi', 6.8, 9);
 
-  addCard(s, 0.65, 1.6, 5.85, 2.45, 'Encapsulation & Abstraction',
-    '• Semua field domain private dengan validasi di constructor/setter & unmodifiableList().\n' +
-    '• FirestoreMappers + UserFactory/RuangFactory menjaga domain bebas no-arg constructor.\n' +
-    '• Abstract class: User, RuangPemeriksaan.\n' +
-    '• Interface: Prioritizable, Allocatable, Repository<T, ID>.');
+  addCharcoalBox(s, 0.9, 1.45, 5.6, 2.55, 'Encapsulation & Abstraction', [
+    { text: '• Seluruh atribut domain ' }, { text: 'private', options: { bold: true } }, { text: ' + validasi ketat & unmodifiableList().\n' },
+    { text: '• Abstract class: ' }, { text: 'User', options: { bold: true } }, { text: ' & ' }, { text: 'RuangPemeriksaan.\n', options: { bold: true } },
+    { text: '• Interface: ' }, { text: 'Prioritizable, Allocatable, Repository<T,ID>.', options: { bold: true } },
+  ]);
 
-  addCard(s, 6.8, 1.6, 5.88, 2.45, 'Inheritance & Polymorphism',
-    '• User → AdminIGD, PetugasTriase, Dokter (implements Allocatable).\n' +
-    '• RuangPemeriksaan → RuangResusitasi, RuangTindakan, RuangObservasi.\n' +
-    '• Overriding: getRole(), getHakAkses(), isCocokUntuk(), bebaskan().\n' +
-    '• Overloading: alokasikanPasienBerikutnya(User) vs manual(User, tiket, dr, ruang).');
+  addCharcoalBox(s, 6.83, 1.45, 5.6, 2.55, 'Inheritance & Polymorphism', [
+    { text: '• User → ' }, { text: 'AdminIGD, PetugasTriase, Dokter.\n', options: { bold: true } },
+    { text: '• Ruang → ' }, { text: 'Resusitasi, Tindakan, Observasi.\n', options: { bold: true } },
+    { text: '• Overriding: ' }, { text: 'getRole(), isCocokUntuk(), bebaskan().\n', options: { bold: true } },
+    { text: '• Overloading: ' }, { text: 'alokasikanPasienBerikutnya(User) vs manual.', options: { bold: true } },
+  ]);
 
-  addCard(s, 0.65, 4.3, 12.03, 2.4, 'Relasi Kelas: Composition, Aggregation, dan Association',
-    '• Composition (*--) : TiketAntrean memiliki siklus hidup penuh atas TandaVital, List<RiwayatEskalasi>, dan CatatanTindakan.\n' +
-    '• Aggregation (o--) : AlokasiPenanganan mengagregasi Dokter, RuangPemeriksaan, dan List<FasilitasPelayanan> (resource tetap eksis saat selesai).\n' +
-    '• Association (-->) : TiketAntrean berasosiasi dengan Pasien (kunjungan berulang) dan dicatat oleh PetugasTriase.', C.card);
+  addCharcoalBox(s, 0.9, 4.25, 11.53, 2.55, 'Relasi Kelas: Composition, Aggregation, dan Association', [
+    { text: '• Composition (*--) : ', options: { bold: true } },
+    { text: 'TiketAntrean memiliki siklus hidup penuh atas TandaVital, RiwayatEskalasi, dan CatatanTindakan.\n' },
+    { text: '• Aggregation (o--) : ', options: { bold: true } },
+    { text: 'AlokasiPenanganan mengagregasi Dokter, RuangPemeriksaan, dan FasilitasPelayanan (tetap eksis saat selesai).\n' },
+    { text: '• Association (-->) : ', options: { bold: true } },
+    { text: 'TiketAntrean berasosiasi dengan Pasien (kunjungan berulang) dan PetugasTriase.' },
+  ]);
 }
 
-// SLIDE 9 — OOP: COLLECTIONS, EXCEPTIONS & SIMULASI
+// =========================================================================
+// SLIDE 10 — COLLECTIONS, EXCEPTIONS & SIMULASI
+// =========================================================================
 {
   const s = pptx.addSlide();
-  addHeader(s, 'OOP: Collections, Custom Exceptions & Simulasi Lonjakan', 'Struktur data inti antrean cerdas dan penanganan kondisi error secara terstruktur', 9);
+  addSlideHeading(s, 'Collections, Exceptions & Simulasi', 6.8, 10);
 
-  addCard(s, 0.65, 1.6, 3.8, 5.1, 'Java Collections',
-    '• PriorityQueue<TiketAntrean>\n  Inti EmergencyQueueManager; rebalance dinamis setiap ambil/eskalasi.\n\n' +
-    '• HashMap<String, ...>\n  Indeks nomor tiket O(1) & agregasi okupansi per PrioritasTriase.\n\n' +
-    '• ArrayList<...>\n  Daftar fasilitas teralokasi, riwayat eskalasi, riwayat dokter, dan log simulasi.');
+  addCharcoalBox(s, 0.9, 1.5, 3.65, 5.25, 'Java Collections', [
+    { text: 'PriorityQueue<Tiket>\n', options: { bold: true } },
+    { text: 'Inti EmergencyQueueManager dengan rebalance skor dinamis.\n\n' },
+    { text: 'HashMap<String, ...>\n', options: { bold: true } },
+    { text: 'Indeks nomor tiket O(1) dan agregasi okupansi per warna.\n\n' },
+    { text: 'ArrayList<...>\n', options: { bold: true } },
+    { text: 'Daftar alat teralokasi, riwayat eskalasi, riwayat dokter, & log.' },
+  ]);
 
-  addCard(s, 4.75, 1.6, 3.8, 5.1, '6 Custom Exceptions',
-    'Base class: IgdException\n\n' +
-    '1. InvalidTriageException\n' +
-    '2. ResourceNotAvailableException\n' +
-    '3. QueueEmptyException\n' +
-    '4. DuplicateResourceException\n' +
-    '5. UnauthorizedActionException\n\n' +
-    'Menjamin validasi klinis, rollback atomik, dan RBAC domain.');
+  addCharcoalBox(s, 4.84, 1.5, 3.65, 5.25, '6 Custom Exceptions', [
+    { text: 'Base: IgdException\n\n', options: { bold: true } },
+    { text: '1. InvalidTriageException\n' },
+    { text: '2. ResourceNotAvailable\n' },
+    { text: '3. QueueEmptyException\n' },
+    { text: '4. DuplicateResource\n' },
+    { text: '5. UnauthorizedAction\n\n' },
+    { text: 'Menjaga validasi klinis, rollback atomik, dan RBAC domain.' },
+  ]);
 
-  addCard(s, 8.85, 1.6, 3.83, 5.1, 'Simulasi Lonjakan IGD',
-    'EmergencySimulationService\n\n' +
-    '• Bangkitkan 1–50 pasien acak (20% Merah, 35% Kuning, 45% Hijau).\n' +
-    '• Mendukung seed deterministik untuk pengujian.\n' +
-    '• Memicu alokasi otomatis berulang hingga kapasitas penuh.\n' +
-    '• Menghasilkan HasilSimulasi berisi bottleneck & statistik akhir.');
+  addCharcoalBox(s, 8.78, 1.5, 3.65, 5.25, 'Simulasi Lonjakan', [
+    { text: 'EmergencySimulationService\n\n', options: { bold: true } },
+    { text: '• Generate 1–50 pasien acak (20% Merah, 35% Kuning, 45% Hijau).\n\n' },
+    { text: '• Mendukung seed deterministik untuk uji JUnit.\n\n' },
+    { text: '• Mendeteksi bottleneck kapasitas penuh otomatis.' },
+  ]);
 }
 
-// SLIDE 10 — TAMPILAN APLIKASI 1 (PASIEN & TRIASE)
+// =========================================================================
+// SLIDE 11 — TAMPILAN APLIKASI 1 (PASIEN & TRIASE)
+// =========================================================================
 {
   const s = pptx.addSlide();
-  addHeader(s, 'Tampilan Aplikasi: Pasien (Guest) & Petugas Triase', 'Material Design 3 × Cal.com Monochrome Dark/Light Mode + FloatingPillNavBar', 10);
+  addSlideHeading(s, 'Tampilan Aplikasi: Pasien & Triase', 6.8, 11);
+
   const imgs = [
-    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.09.jpeg', cap: 'Layar Welcome (Sorotan Pasien)' },
-    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.09 (1).jpeg', cap: 'Cek Tiket Pasien + PIN 4 Digit' },
+    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.09.jpeg', cap: 'Welcome (Sorotan Pasien)' },
+    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.09 (1).jpeg', cap: 'Cek Tiket + PIN 4 Digit' },
     { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.10.jpeg', cap: 'Triase: Antrean Prioritas' },
-    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.10 (1).jpeg', cap: 'Triase: Form Registrasi & Vital' },
+    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.10 (1).jpeg', cap: 'Triase: Form Registrasi' },
   ];
   imgs.forEach((im, i) => {
-    const x = 0.65 + i * 3.08;
-    s.addImage({ path: path.resolve(im.p), x, y: 1.55, w: 2.8, h: 4.85, sizing: { type: 'contain', w: 2.8, h: 4.85 } });
-    s.addText(im.cap, { x, y: 6.48, w: 2.8, h: 0.35, align: 'center', fontFace: FONT, fontSize: 10, bold: true, color: C.body });
+    const x = 0.9 + i * 2.95;
+    s.addShape(pptx.ShapeType.rect, {
+      x, y: 1.48, w: 2.68, h: 5.3, fill: { color: C.white }, line: { color: C.border, width: 1.0 },
+    });
+    s.addShape(pptx.ShapeType.rect, {
+      x, y: 1.48, w: 2.68, h: 0.42, fill: { color: C.headerBar },
+    });
+    s.addText(im.cap, {
+      x: x + 0.08, y: 1.5, w: 2.52, h: 0.38, align: 'center', valign: 'middle',
+      fontFace: FONT, fontSize: 10.5, color: C.white,
+    });
+    s.addImage({
+      path: path.resolve(im.p), x: x + 0.1, y: 1.98, w: 2.48, h: 4.72,
+      sizing: { type: 'contain', w: 2.48, h: 4.72 },
+    });
   });
 }
 
-// SLIDE 11 — TAMPILAN APLIKASI 2 (DOKTER & ADMIN)
+// =========================================================================
+// SLIDE 12 — TAMPILAN APLIKASI 2 (DOKTER & ADMIN)
+// =========================================================================
 {
   const s = pptx.addSlide();
-  addHeader(s, 'Tampilan Aplikasi: Dokter IGD & Koordinator Admin', 'Alokasi live dari Triase langsung muncul di Dokter & terpantau pada dashboard Admin', 11);
+  addSlideHeading(s, 'Tampilan Aplikasi: Dokter & Admin', 6.8, 12);
+
   const imgs = [
-    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.11 (2).jpeg', cap: 'Dokter: Pasien Aktif & Resource' },
-    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.12.jpeg', cap: 'BottomSheet Selesai Penanganan' },
-    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.10 (2).jpeg', cap: 'Admin: Okupansi & Breakdown' },
-    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.11.jpeg', cap: 'Admin: Manajemen Ruang & Alat' },
+    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.11 (2).jpeg', cap: 'Dokter: Pasien Aktif' },
+    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.12.jpeg', cap: 'BottomSheet Selesai' },
+    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.10 (2).jpeg', cap: 'Admin: Okupansi IGD' },
+    { p: 'docs/screenshots/WhatsApp Image 2026-11-27 at 19.17.11.jpeg', cap: 'Admin: Ruang & Alat' },
   ];
   imgs.forEach((im, i) => {
-    const x = 0.65 + i * 3.08;
-    s.addImage({ path: path.resolve(im.p), x, y: 1.55, w: 2.8, h: 4.85, sizing: { type: 'contain', w: 2.8, h: 4.85 } });
-    s.addText(im.cap, { x, y: 6.48, w: 2.8, h: 0.35, align: 'center', fontFace: FONT, fontSize: 10, bold: true, color: C.body });
+    const x = 0.9 + i * 2.95;
+    s.addShape(pptx.ShapeType.rect, {
+      x, y: 1.48, w: 2.68, h: 5.3, fill: { color: C.white }, line: { color: C.border, width: 1.0 },
+    });
+    s.addShape(pptx.ShapeType.rect, {
+      x, y: 1.48, w: 2.68, h: 0.42, fill: { color: C.headerBar },
+    });
+    s.addText(im.cap, {
+      x: x + 0.08, y: 1.5, w: 2.52, h: 0.38, align: 'center', valign: 'middle',
+      fontFace: FONT, fontSize: 10.5, color: C.white,
+    });
+    s.addImage({
+      path: path.resolve(im.p), x: x + 0.1, y: 1.98, w: 2.48, h: 4.72,
+      sizing: { type: 'contain', w: 2.48, h: 4.72 },
+    });
   });
 }
 
-// SLIDE 12 — HASIL PENGUJIAN (18/18 JUNIT PASS)
+// =========================================================================
+// SLIDE 13 — HASIL PENGUJIAN & PEMBAGIAN TUGAS
+// =========================================================================
 {
   const s = pptx.addSlide();
-  addHeader(s, 'Hasil Pengujian: 18/18 Skenario JUnit PASS + Live Firebase', 'Melampaui batas minimal 10 skenario pengujian UAS tanpa kegagalan', 12);
+  addSlideHeading(s, 'Hasil Pengujian & Pembagian Tugas', 7.3, 13);
 
-  addCard(s, 0.65, 1.6, 3.6, 1.45, '18 / 18 PASS', '0 failures · 0 errors · 0 skipped\nPure JVM ./gradlew testDebugUnitTest', C.greenBg, '065F46');
-  addCard(s, 4.5, 1.6, 3.9, 1.45, '0 Import Leaks', 'Core OOP bebas android.* & firebase.*\nSiap diaudit & deterministik', C.card, C.dark);
-  addCard(s, 8.65, 1.6, 4.03, 1.45, 'Live Firestore Verified', 'Auth 4 akun staf, Transaction IGD-001,\nPIN Guest & Security Rules aktif', C.card, C.dark);
+  addCharcoalBox(s, 0.9, 1.45, 11.53, 2.5, 'Hasil Pengujian: 18 / 18 Skenario JUnit PASS + Verifikasi Live', [
+    { text: '• Pure JVM JUnit: ', options: { bold: true } },
+    { text: '18/18 LULUS (0 failures, 0 errors) meliputi validasi vital, rekomendasi triase, PriorityQueue, FIFO, anti-starvation aging, eskalasi, alokasi atomik & rollback, sterilisasi, polimorfisme, RBAC, simulasi 12 pasien, FirestoreMappers, dan PIN Guest.\n' },
+    { text: '• Pengujian Live Firestore: ', options: { bold: true } },
+    { text: 'Temuan PERMISSION_DENIED pada counter transaksi (lastNumber vs lastSequence) berhasil diperbaiki dan terverifikasi realtime lintas 4 peran.' },
+  ]);
 
-  const tRows = [
-    [{ text: 'Suite Pengujian', options: { bold: true, fill: C.dark, color: 'FFFFFF' } },
-     { text: 'Cakupan Skenario', options: { bold: true, fill: C.dark, color: 'FFFFFF' } },
-     { text: 'Jumlah', options: { bold: true, fill: C.dark, color: 'FFFFFF' } }],
-    ['TriageScoringEngineTest', 'TC-01 Validasi vital, TC-02 Rekomendasi, TC-03 Masking, TC-18 PIN Guest', '4 PASS'],
-    ['EmergencyQueueManagerTest', 'TC-04 PriorityQueue, TC-05 FIFO, TC-06 Aging, TC-07 Eskalasi, TC-08 Duplikat', '5 PASS'],
-    ['ResourceAllocationServiceTest', 'TC-09 Alokasi atomik, TC-10 Rollback penuh, TC-11 Kosong, TC-12 Sterilisasi', '4 PASS'],
-    ['PolymorphismAndAuthTest', 'TC-13 Factory polimorfik User & Ruang, TC-14 RBAC UnauthorizedAction', '2 PASS'],
-    ['EmergencySimulationServiceTest', 'TC-15 Simulasi lonjakan 12 pasien, bottleneck, statistik & estimasi tunggu', '1 PASS'],
-    ['FirestoreMappersTest', 'TC-16 & TC-17 Round-trip serialisasi tanpa merusak enkapsulasi domain', '2 PASS'],
-  ];
-  s.addTable(tRows, {
-    x: 0.65, y: 3.3, w: 12.03, h: 3.45, fontFace: FONT, fontSize: 10.8, color: C.body,
-    border: { pt: 0.75, color: C.border }, colW: [3.2, 7.6, 1.23], valign: 'middle',
-  });
+  addCharcoalBox(s, 0.9, 4.18, 11.53, 2.65, 'Pembagian Tugas Anggota Kelompok (Kelas C)', [
+    { text: '1. Alif Farhanul Hakim (257006111089): ', options: { bold: true } },
+    { text: 'Core Pure Java OOP, integrasi Firebase Auth & Firestore (Mappers & Rules), UI Material 3, dan 18 JUnit Tests.\n' },
+    { text: '2. Acep Hermawan (257006111082): ', options: { bold: true } },
+    { text: 'OOA, aturan bisnis triase klinis & Use Case Scenario, pengujian live perangkat Android, dan Laporan Proyek.\n' },
+    { text: '3. Bimbim Dany Saputra (257006111077): ', options: { bold: true } },
+    { text: 'OOD, Conceptual/Design Class Diagram, Sequence & Activity Diagram, validasi pengujian, dan Slide Presentasi.' },
+  ]);
 }
 
-// SLIDE 13 — PEMBAGIAN TUGAS & KESIMPULAN
+// =========================================================================
+// SLIDE 14 — KESIMPULAN & THANK YOU (Reference Page 18 Signature Style!)
+// =========================================================================
 {
   const s = pptx.addSlide();
-  addHeader(s, 'Pembagian Tugas Anggota & Kesimpulan', 'Repository: https://github.com/alifconstantine/smartigd-pbo.git', 13);
+  addTopRule(s);
 
-  addCard(s, 0.65, 1.6, 3.8, 2.55, 'Alif Farhanul Hakim (257006111089)',
-    'Pure Java Core OOP (model, PriorityQueue, alokasi atomik), Firebase Auth & Firestore (Mappers, Rules), UI Material 3, dan JUnit Tests.');
-  addCard(s, 4.75, 1.6, 3.8, 2.55, 'Acep Hermawan (257006111082)',
-    'Object-Oriented Analysis (OOA), aturan bisnis triase klinis & Use Case Scenario, uji fungsional live perangkat Android, dan Laporan.');
-  addCard(s, 8.85, 1.6, 3.83, 2.55, 'Bimbim Dany Saputra (257006111077)',
-    'Object-Oriented Design (OOD), Conceptual/Design Class Diagram, Sequence & Activity Diagram, validasi uji, dan Slide Presentasi.');
+  addCharcoalBox(s, 0.9, 1.05, 11.53, 2.35, 'Kesimpulan', [
+    { text: '1. SmartIGD ', options: { bold: true } },
+    { text: 'menerapkan OOA, OOD, dan 4 pilar OOP Java secara eksplisit pada arsitektur Pure Java Core.\n' },
+    { text: '2. PriorityQueue + anti-starvation aging + alokasi atomik ', options: { bold: true } },
+    { text: 'menjaga keselamatan pasien kritis tanpa starvation maupun partial lock.\n' },
+    { text: '3. 18/18 unit test JUnit lulus ', options: { bold: true } },
+    { text: 'dan seluruh alur 4 peran terverifikasi live pada Cloud Firestore.' },
+  ]);
 
-  s.addShape(pptx.ShapeType.roundRect, {
-    x: 0.65, y: 4.45, w: 12.03, h: 2.3, rectRadius: 0.14, fill: { color: C.dark },
+  // Signature minimalist "Terima Kasih" + Cobalt Blue Dot (exact reference closing!)
+  s.addText('Terima Kasih', {
+    x: 3.1, y: 4.35, w: 6.4, h: 1.05, align: 'center',
+    fontFace: FONT, fontSize: 48, color: C.heading, charSpacing: -1.0,
   });
-  s.addText('Kesimpulan', {
-    x: 0.95, y: 4.65, w: 11.4, h: 0.4, fontFace: FONT, fontSize: 16, bold: true, color: 'FFFFFF',
+  s.addShape(pptx.ShapeType.ellipse, {
+    x: 8.65, y: 4.38, w: 0.36, h: 0.36, fill: { color: C.blueDot },
   });
-  s.addText(
-    '1. SmartIGD mengimplementasikan OOA, OOD, dan 4 pilar OOP Java secara eksplisit dan terpisah bersih dari SDK Android/Firebase.\n' +
-    '2. PriorityQueue + anti-starvation aging + alokasi atomik menjamin pasien kritis selalu teratas tanpa starvation maupun partial lock.\n' +
-    '3. Seluruh 18 skenario JUnit lulus 100% dan alur 4 peran terverifikasi realtime pada Cloud Firestore live.',
-    { x: 0.95, y: 5.12, w: 11.4, h: 1.45, fontFace: FONT, fontSize: 12, color: 'D4D4D8', lineSpacingMultiple: 1.3 }
-  );
+
+  s.addText('Repository: https://github.com/alifconstantine/smartigd-pbo.git', {
+    x: 0.9, y: 6.0, w: 11.53, h: 0.4, align: 'center',
+    fontFace: FONT, fontSize: 13, color: C.muted,
+  });
 }
 
 const outPath = path.resolve('UASPBO_KelasC_TemaD18_257006111089_257006111082_257006111077/02_Slide_Presentasi.pptx');
 await pptx.writeFile({ fileName: outPath });
-console.log('GENERATED PPTX:', outPath);
+console.log('GENERATED EDITORIAL PPTX:', outPath);
