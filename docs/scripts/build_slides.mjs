@@ -25,24 +25,13 @@ const FONT = 'Segoe UI';
 
 function addTopRule(slide) {
   slide.background = { color: C.bg };
-  // Full-width thin hairline + bold left accent bar (exact reference signature)
-  slide.addShape(pptx.ShapeType.line, {
-    x: 0.9, y: 0.52, w: 11.53, h: 0, line: { color: C.line, width: 0.9 },
-  });
-  slide.addShape(pptx.ShapeType.line, {
-    x: 0.9, y: 0.52, w: 1.15, h: 0, line: { color: C.ink, width: 2.6 },
-  });
 }
 
 function addSlideHeading(slide, title, dotOffsetX, pageNum) {
   addTopRule(slide);
   slide.addText(title, {
-    x: 0.9, y: 0.68, w: 10.5, h: 0.55,
+    x: 0.9, y: 0.56, w: 11.53, h: 0.58,
     fontFace: FONT, fontSize: 28, bold: true, color: C.heading, charSpacing: -0.8,
-  });
-  // Signature cobalt blue dot near the heading
-  slide.addShape(pptx.ShapeType.ellipse, {
-    x: dotOffsetX, y: 0.62, w: 0.24, h: 0.24, fill: { color: C.blueDot },
   });
   slide.addText(`${pageNum} / 14`, {
     x: 11.4, y: 7.05, w: 1.03, h: 0.25, align: 'right',
@@ -493,13 +482,9 @@ function addCharcoalBox(slide, x, y, w, h, headerTitle, bodyRuns) {
     { text: 'dan seluruh alur 4 peran terverifikasi live pada Cloud Firestore.' },
   ]);
 
-  // Signature minimalist "Terima Kasih" + Cobalt Blue Dot (exact reference closing!)
   s.addText('Terima Kasih', {
-    x: 3.1, y: 4.35, w: 6.4, h: 1.05, align: 'center',
-    fontFace: FONT, fontSize: 48, color: C.heading, charSpacing: -1.0,
-  });
-  s.addShape(pptx.ShapeType.ellipse, {
-    x: 8.65, y: 4.38, w: 0.36, h: 0.36, fill: { color: C.blueDot },
+    x: 0.9, y: 4.35, w: 11.53, h: 1.05, align: 'center',
+    fontFace: FONT, fontSize: 48, bold: true, color: C.heading, charSpacing: -1.0,
   });
 
   s.addText('Repository: https://github.com/alifconstantine/smartigd-pbo.git', {
