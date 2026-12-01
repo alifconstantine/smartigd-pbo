@@ -86,27 +86,30 @@ const html = `<!DOCTYPE html>
     margin: 18px auto 24px;
     display: block;
   }
-  .cover .members {
-    margin: 10px auto 26px;
-    width: 80%;
-    border-collapse: collapse;
-    font-size: 11pt;
-  }
-  .cover .members th, .cover .members td {
-    border: 1px solid #d1d5db;
-    padding: 6px 10px;
-    text-align: left;
-  }
-  .cover .members th { background: #f3f4f6; text-align: center; }
   .cover .meta {
-    font-size: 11pt;
-    margin-bottom: 28px;
+    font-size: 11.5pt;
+    margin-bottom: 12px;
+  }
+  .cover .author-list {
+    width: 360px;
+    margin: 0 auto 38px;
+    text-align: left;
+    font-size: 11.5pt;
+    line-height: 1.85;
+  }
+  .cover .author-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .cover .author-nim {
+    font-variant-numeric: tabular-nums;
   }
   .cover .footer {
     font-size: 12pt;
     font-weight: bold;
     line-height: 1.5;
-    margin-top: 18px;
+    margin-top: 24px;
   }
   h1 {
     font-size: 14pt;
@@ -225,13 +228,37 @@ const html = `<!DOCTYPE html>
   }
   .toc-list {
     list-style: none;
-    margin: 12px 0 0;
+    margin: 14px 0 0;
     padding: 0;
   }
-  .toc-list li {
-    padding: 5px 0;
-    border-bottom: 1px dotted #d1d5db;
-    font-size: 11pt;
+  .toc-item {
+    display: flex;
+    align-items: baseline;
+    font-size: 10.5pt;
+    line-height: 1.42;
+    margin: 2px 0;
+  }
+  .toc-item.chapter {
+    font-weight: bold;
+    margin-top: 8px;
+  }
+  .toc-item.sub {
+    padding-left: 22px;
+    font-weight: normal;
+  }
+  .toc-title {
+    white-space: nowrap;
+  }
+  .toc-dots {
+    flex: 1;
+    border-bottom: 1px dotted #6b7280;
+    margin: 0 8px 3px;
+    min-width: 16px;
+  }
+  .toc-page {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    min-width: 22px;
   }
 </style>
 </head>
@@ -248,16 +275,11 @@ const html = `<!DOCTYPE html>
   <img class="logo" src="${logoUnsil}" alt="Logo Universitas Siliwangi" />
 
   <div class="meta">Disusun Oleh:</div>
-  <table class="members">
-    <thead>
-      <tr><th style="width:42px;">No</th><th>Nama Lengkap</th><th style="width:140px;">NPM / NIM</th></tr>
-    </thead>
-    <tbody>
-      <tr><td style="text-align:center;">1</td><td>Alif Farhanul Hakim</td><td>257006111089</td></tr>
-      <tr><td style="text-align:center;">2</td><td>Acep Hermawan</td><td>257006111082</td></tr>
-      <tr><td style="text-align:center;">3</td><td>Bimbim Dany Saputra</td><td>257006111077</td></tr>
-    </tbody>
-  </table>
+  <div class="author-list">
+    <div class="author-row"><span class="author-name">Alif Farhanul Hakim</span><span class="author-nim">257006111089</span></div>
+    <div class="author-row"><span class="author-name">Acep Hermawan</span><span class="author-nim">257006111082</span></div>
+    <div class="author-row"><span class="author-name">Bimbim Dany Saputra</span><span class="author-nim">257006111077</span></div>
+  </div>
 
   <div class="footer">
     PROGRAM STUDI INFORMATIKA<br>
@@ -271,14 +293,49 @@ const html = `<!DOCTYPE html>
 <div class="toc">
   <h1 class="no-break">Daftar Isi</h1>
   <ul class="toc-list">
-    <li><strong>BAB I &ndash; PENDAHULUAN</strong> (Latar Belakang, Rumusan Masalah, Tujuan, Batasan &amp; Asumsi)</li>
-    <li><strong>BAB II &ndash; OBJECT-ORIENTED ANALYSIS (OOA)</strong> (Aktor, Aturan Bisnis, Kebutuhan Fungsional &amp; Nonfungsional, Use Case Diagram, Use Case Scenario, Conceptual Class Diagram)</li>
-    <li><strong>BAB III &ndash; OBJECT-ORIENTED DESIGN (OOD)</strong> (Design Class Diagram, Spesifikasi Kelas, 3 Sequence Diagram, 2 Activity Diagram, Perancangan Antarmuka, Skema Cloud Firestore &amp; Security Rules)</li>
-    <li><strong>BAB IV &ndash; OBJECT-ORIENTED PROGRAMMING (OOP)</strong> (Struktur Package, 4 Pilar OOP, Relasi Kelas, Collections &amp; Exception Handling, Algoritma Antrean &amp; Simulasi, Hasil Implementasi Aplikasi)</li>
-    <li><strong>BAB V &ndash; PENGUJIAN DAN PEMBAHASAN</strong> (Strategi Pengujian, 18 Skenario JUnit Test, Pengujian Fungsional Live Firebase, Pembahasan)</li>
-    <li><strong>BAB VI &ndash; KESIMPULAN DAN SARAN</strong></li>
-    <li><strong>DAFTAR PUSTAKA</strong></li>
-    <li><strong>LAMPIRAN</strong> (Tautan Repository Source Code &amp; Pembagian Tugas Anggota Kelompok)</li>
+    <li class="toc-item chapter"><span class="toc-title">DAFTAR ISI</span><span class="toc-dots"></span><span class="toc-page">2</span></li>
+
+    <li class="toc-item chapter"><span class="toc-title">BAB I &ndash; PENDAHULUAN</span><span class="toc-dots"></span><span class="toc-page">3</span></li>
+    <li class="toc-item sub"><span class="toc-title">1.1 Latar Belakang</span><span class="toc-dots"></span><span class="toc-page">3</span></li>
+    <li class="toc-item sub"><span class="toc-title">1.2 Rumusan Masalah</span><span class="toc-dots"></span><span class="toc-page">3</span></li>
+    <li class="toc-item sub"><span class="toc-title">1.3 Tujuan Pengembangan</span><span class="toc-dots"></span><span class="toc-page">3</span></li>
+    <li class="toc-item sub"><span class="toc-title">1.4 Batasan dan Asumsi</span><span class="toc-dots"></span><span class="toc-page">3</span></li>
+
+    <li class="toc-item chapter"><span class="toc-title">BAB II &ndash; OBJECT-ORIENTED ANALYSIS (OOA)</span><span class="toc-dots"></span><span class="toc-page">5</span></li>
+    <li class="toc-item sub"><span class="toc-title">2.1 Identifikasi Aktor</span><span class="toc-dots"></span><span class="toc-page">5</span></li>
+    <li class="toc-item sub"><span class="toc-title">2.2 Aturan Bisnis</span><span class="toc-dots"></span><span class="toc-page">5</span></li>
+    <li class="toc-item sub"><span class="toc-title">2.3 Kebutuhan Fungsional dan Nonfungsional</span><span class="toc-dots"></span><span class="toc-page">5</span></li>
+    <li class="toc-item sub"><span class="toc-title">2.4 Use Case Diagram dan Use Case Scenario</span><span class="toc-dots"></span><span class="toc-page">7</span></li>
+    <li class="toc-item sub"><span class="toc-title">2.5 Kelas Konseptual dan Conceptual Class Diagram</span><span class="toc-dots"></span><span class="toc-page">8</span></li>
+
+    <li class="toc-item chapter"><span class="toc-title">BAB III &ndash; OBJECT-ORIENTED DESIGN (OOD)</span><span class="toc-dots"></span><span class="toc-page">9</span></li>
+    <li class="toc-item sub"><span class="toc-title">3.1 Design Class Diagram</span><span class="toc-dots"></span><span class="toc-page">9</span></li>
+    <li class="toc-item sub"><span class="toc-title">3.2 Spesifikasi Kelas Utama</span><span class="toc-dots"></span><span class="toc-page">9</span></li>
+    <li class="toc-item sub"><span class="toc-title">3.3 Sequence Diagram dan Activity Diagram</span><span class="toc-dots"></span><span class="toc-page">11</span></li>
+    <li class="toc-item sub"><span class="toc-title">3.4 Perancangan Antarmuka Aplikasi</span><span class="toc-dots"></span><span class="toc-page">13</span></li>
+    <li class="toc-item sub"><span class="toc-title">3.5 Perancangan Penyimpanan Data (Cloud Firestore)</span><span class="toc-dots"></span><span class="toc-page">13</span></li>
+
+    <li class="toc-item chapter"><span class="toc-title">BAB IV &ndash; OBJECT-ORIENTED PROGRAMMING (OOP)</span><span class="toc-dots"></span><span class="toc-page">15</span></li>
+    <li class="toc-item sub"><span class="toc-title">4.1 Struktur Package dan Pemisahan Pure Java Core</span><span class="toc-dots"></span><span class="toc-page">15</span></li>
+    <li class="toc-item sub"><span class="toc-title">4.2 Penerapan 4 Pilar OOP</span><span class="toc-dots"></span><span class="toc-page">15</span></li>
+    <li class="toc-item sub"><span class="toc-title">4.3 Penerapan Association, Aggregation, dan Composition</span><span class="toc-dots"></span><span class="toc-page">16</span></li>
+    <li class="toc-item sub"><span class="toc-title">4.4 Collections, Exception Handling, dan Algoritma Antrean Cerdas</span><span class="toc-dots"></span><span class="toc-page">16</span></li>
+    <li class="toc-item sub"><span class="toc-title">4.5 Hasil Implementasi Antarmuka Aplikasi</span><span class="toc-dots"></span><span class="toc-page">16</span></li>
+
+    <li class="toc-item chapter"><span class="toc-title">BAB V &ndash; PENGUJIAN DAN PEMBAHASAN</span><span class="toc-dots"></span><span class="toc-page">18</span></li>
+    <li class="toc-item sub"><span class="toc-title">5.1 Strategi Pengujian</span><span class="toc-dots"></span><span class="toc-page">18</span></li>
+    <li class="toc-item sub"><span class="toc-title">5.2 Hasil Pengujian 18 Skenario JUnit</span><span class="toc-dots"></span><span class="toc-page">18</span></li>
+    <li class="toc-item sub"><span class="toc-title">5.3 Pembahasan Hasil Pengujian</span><span class="toc-dots"></span><span class="toc-page">19</span></li>
+
+    <li class="toc-item chapter"><span class="toc-title">BAB VI &ndash; KESIMPULAN DAN SARAN</span><span class="toc-dots"></span><span class="toc-page">20</span></li>
+    <li class="toc-item sub"><span class="toc-title">6.1 Kesimpulan</span><span class="toc-dots"></span><span class="toc-page">20</span></li>
+    <li class="toc-item sub"><span class="toc-title">6.2 Saran Pengembangan</span><span class="toc-dots"></span><span class="toc-page">20</span></li>
+
+    <li class="toc-item chapter"><span class="toc-title">DAFTAR PUSTAKA</span><span class="toc-dots"></span><span class="toc-page">21</span></li>
+
+    <li class="toc-item chapter"><span class="toc-title">LAMPIRAN</span><span class="toc-dots"></span><span class="toc-page">22</span></li>
+    <li class="toc-item sub"><span class="toc-title">Lampiran 1 &ndash; Tautan Repository Source Code</span><span class="toc-dots"></span><span class="toc-page">22</span></li>
+    <li class="toc-item sub"><span class="toc-title">Lampiran 2 &ndash; Pembagian Tugas Anggota Kelompok</span><span class="toc-dots"></span><span class="toc-page">22</span></li>
   </ul>
 </div>
 
