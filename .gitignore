@@ -16,3 +16,5 @@ app/release/
 *.class
 node_modules/
 docs/scripts/node_modules/
+.agents/
+*.rar
