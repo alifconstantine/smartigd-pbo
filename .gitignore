@@ -16,5 +16,6 @@ app/release/
 *.class
 node_modules/
 docs/scripts/node_modules/
+docs/01_Laporan_Project.html
 .agents/
 *.rar
